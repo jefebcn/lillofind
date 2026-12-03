@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════
    LILLOFIND — Firebase Shared Init
-   Usato da: index.html, admin.html, vault.html
+   Usato da: index.html, admin.html
    ══════════════════════════════════════════════ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore,collection,addDoc,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,serverTimestamp,query,orderBy,where,limit,startAfter,writeBatch,onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";

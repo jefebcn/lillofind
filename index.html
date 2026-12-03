@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-12-03.2';
+  window.LF_BUILD='2026-12-03.3';
   (function(){
     var last=0;
     function busy(){
@@ -425,7 +425,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         <button onclick="showPg('lfpoints');closeDrawer();" class="drawer-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> LFPoints</button>
         <button onclick="location.href='subscriptions.html';" class="drawer-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Digital Gear</button>
         <div style="height:1px;background:var(--border);margin:12px 0;"></div>
-        <a href="vault.html" class="drawer-link" style="text-decoration:none;color:var(--led-text);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> LF Vault — Investimenti</a>
       </div>
     </div>
     <div style="padding:20px 24px;border-top:1px solid var(--border);">
@@ -570,7 +569,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     </div>
     <div style="display:flex;gap:16px;align-items:center;justify-self:end;">
       <button class="nbtn" onclick="location.href='subscriptions.html'" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Digital</button>
-      <a href="vault.html" class="nbtn" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--led-text);font-weight:600;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>LF Vault</a>
       <button id="n-profile" class="nbtn" style="display:none;" onclick="showPg('profile')" data-i18n="nav.profile">Profilo</button>
       <div id="n-badge" style="display:none;background:var(--led);color:var(--on-led);padding:4px 12px;font-size:10.5px;letter-spacing:2px;cursor:pointer;box-shadow:none;" onclick="showPg('lfpoints')">
         ⬡ <span id="n-pts">0</span>
@@ -652,7 +650,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         .hero-text .led-badge{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;backdrop-filter:blur(6px);margin-bottom:12px!important;}
         .hero-text .led-badge span:first-child{background:#fff!important;}
         .hero-text h1{color:#fff!important;font-size:clamp(40px,11.5vw,58px);}
-        .hero-text h1 span{color:#d6dcb4!important;}
+        .hero-text h1 span{color:#e2c15a!important;}
         .hero-divider-line,.hero-features{display:none!important;}
         .hero-tagline{color:rgba(255,255,255,.9)!important;font-size:14.5px!important;margin:10px 0 16px!important;}
         .hero-cta-row{justify-content:flex-start;}
@@ -711,6 +709,15 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     </div>
   </section>
 
+  <!-- LATEST DROPS -->
+  <section style="padding:48px 24px;border-bottom:1px solid var(--border);">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px;flex-wrap:wrap;gap:8px;">
+      <h2 class="lf-section-title" data-i18n="sec.latest">Ultimi arrivi</h2>
+      <button class="btn-g" onclick="goNewArrivals()" style="padding:8px 18px;font-size:12px;min-height:0;white-space:nowrap;" data-i18n="sec.viewall">Vedi tutto →</button>
+    </div>
+    <div id="home-prods" class="pgrid"></div>
+  </section>
+
   <!-- ── PRODOTTI CAROUSEL ── -->
   <section id="home-carousel-wrap" style="background:var(--w);border-bottom:1px solid var(--border);padding:36px 0 32px;overflow:hidden;">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0 24px;margin-bottom:20px;">
@@ -726,134 +733,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <div class="carousel-skel"></div><div class="carousel-skel"></div>
       <div class="carousel-skel"></div><div class="carousel-skel"></div>
       <div class="carousel-skel"></div>
-    </div>
-  </section>
-
-  <!-- SPORT SECTION -->
-  <section id="home-sport-wrap" style="background:#161812;color:var(--on-ink);border-bottom:1px solid var(--border);overflow:hidden;">
-    <!-- BANNER cliccabile: foto prodotto sport + scritta motivazionale -->
-    <div class="sport-banner" onclick="showPg('shop');setTimeout(()=>setFilter('style','Sport'),80)">
-      <!-- Foto di sfondo (impostata da JS col primo prodotto sport) -->
-      <div id="home-sport-bg" class="sport-banner-bg"></div>
-      <!-- Overlay scuro per leggibilità testo -->
-      <div class="sport-banner-ov"></div>
-      <!-- Speed-lines diagonali (energia sport) -->
-      <div class="sport-banner-lines"></div>
-      <!-- Silhouette runner -->
-      <svg class="sport-banner-runner" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M400 305.6c-4.8-14.5-15.9-26.2-30.3-31.4l-70.8-25.6-13.7-41.2c-8.4-25.2-31.5-42-58-42.1-6.3 0-12.6 1-18.6 3l-77.2 25.9c-14.4 4.8-26.6 14.6-34.4 27.6l-25.6 42.7c-9.1 15.2-4.2 34.9 11 44s34.9 4.2 44-11l25.6-42.7 39.4-13.2-50 155.4c-.9 2.8-1.4 5.8-1.4 8.8 0 16.9 13.1 31.4 30.4 32.4l89.4 5.2-27.7 92.3c-5.1 17 4.5 34.9 21.5 40s34.9-4.5 40-21.5l35.9-119.6c1-3.3 1.4-6.7 1.2-10-.7-13.9-10.9-25.6-24.7-28.2l-58.4-11 22.5-70 8.3 24.9c4.4 13.2 14.6 23.6 27.7 28.4l70.8 25.6c16.6 6 35-2.6 41-19.2s-2.6-35-19.2-41zM336 128c35.3 0 64-28.7 64-64S371.3 0 336 0s-64 28.7-64 64 28.7 64 64 64z"/></svg>
-      <!-- Testo motivazionale -->
-      <div class="sport-banner-txt">
-        <p class="lf-eyebrow lf-eyebrow--on-dark" style="margin-bottom:10px;" data-i18n="sport.perf">Performance &amp; Street</p>
-        <h2 class="bb sport-banner-h">DO IT.</h2>
-        <p class="sport-banner-sub" data-i18n="sport.sub2">Sneakers e capi tecnici dei brand sportivi.<br>Nessuna scusa — inizia adesso.</p>
-        <span class="bb sport-banner-cta"><span data-i18n="sport.cta">SCOPRI LO SPORT</span> <span style="font-size:16px;">→</span></span>
-      </div>
-    </div>
-    <!-- Riga prodotti sport — popolata da JS -->
-    <div style="max-width:1200px;margin:0 auto;padding:30px 0 42px;">
-      <div id="home-sport" style="display:flex;gap:12px;padding:0 24px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;" class="hide-scrollbar">
-        <div class="carousel-skel"></div><div class="carousel-skel"></div>
-        <div class="carousel-skel"></div><div class="carousel-skel"></div>
-        <div class="carousel-skel"></div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- LFPOINTS PROMO + LIVE DISPLAY -->
-  <section style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);" class="grid-1-mob">
-    <div style="padding:48px 36px;border-right:1px solid var(--k);" class="pad-mob">
-      <div class="led-badge" style="margin-bottom:16px;">⬡ Programma Fedeltà</div>
-      <h2 class="lf-section-title" style="margin-bottom:18px;">LFPoints.<br/>Ogni Drop<br/>Ti Premia.</h2>
-      <p style="font-size:11px;line-height:1.9;color:var(--mid);max-width:300px;margin-bottom:24px;">
-        1€ speso = 1 LFPOINT.<br/>Accreditati al completamento dell'acquisto.<br/>Accumula e riscatta sconti: da €5 fino al 30%.
-      </p>
-      <button class="btn-led" onclick="showPg('lfpoints')">Scopri i Premi →</button>
-    </div>
-    <div style="background:var(--ink);color:var(--on-ink);padding:48px 36px;display:flex;flex-direction:column;justify-content:space-between;" class="pad-mob">
-      <p class="lf-eyebrow lf-eyebrow--on-dark" style="margin-bottom:12px;">Il Tuo Saldo</p>
-      <div>
-        <div class="bb" id="home-pts" style="font-size:clamp(72px,11vw,148px);line-height:.9;">000</div>
-        <p style="font-size:10.5px;letter-spacing:3px;color:rgba(246,243,238,.72);margin-top:10px;text-transform:uppercase;">LFPOINTS</p>
-        <div class="lf-hud" id="home-hud" hidden>
-          <div class="lf-hud-bar" id="home-hud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="lf-hud-fill" id="home-hud-fill" style="width:0%"></div></div>
-          <div class="lf-hud-txt"><span id="home-hud-txt"></span><span id="home-hud-num"></span></div>
-        </div>
-      </div>
-      <div style="border-top:1px solid #1e1e1e;padding-top:20px;display:flex;gap:32px;flex-wrap:wrap;">
-        <div>
-          <p class="bb" id="home-tier" style="font-size:22px;">—</p>
-          <p style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:2px;text-transform:uppercase;">Livello</p>
-        </div>
-        <div>
-          <p class="bb" id="home-spent" style="font-size:22px;">€0</p>
-          <p style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:2px;text-transform:uppercase;">Speso</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- AUTH CTA (per guest) -->
-  <section id="home-auth-cta" style="background:var(--ink);color:var(--on-ink);padding:48px 36px;border-bottom:1px solid var(--border);display:none;" class="pad-mob">
-    <div style="max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;">
-      <div>
-        <p class="lf-eyebrow lf-eyebrow--on-dark" style="margin-bottom:8px;">Sei nuovo qui?</p>
-        <h2 class="lf-section-title" style="margin-bottom:8px;">Registrati. È Gratis.</h2>
-        <p style="font-size:11px;color:rgba(246,243,238,.72);letter-spacing:1px;">Guadagna LFPOINTS al primo acquisto.</p>
-      </div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;">
-        <button onclick="showPg('auth');switchTab('reg')" class="btn-led">Crea Account</button>
-        <button onclick="showPg('auth');switchTab('li')" class="btn-w" style="padding:12px 24px;">Accedi →</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- DIGITAL GEAR CTA BANNER -->
-  <section style="background:var(--ink);color:var(--on-ink);padding:0;border-bottom:1px solid var(--border);overflow:hidden;position:relative;">
-    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,color-mix(in srgb,var(--led2) 16%,transparent) 0%,transparent 60%);pointer-events:none;"></div>
-    <div style="max-width:1100px;margin:0 auto;padding:40px 36px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;position:relative;">
-      <div style="flex:1;min-width:240px;">
-        <p class="lf-eyebrow lf-eyebrow--on-dark" style="margin-bottom:8px;">Lillo-Life · Digital</p>
-        <h2 class="lf-section-title" style="margin-bottom:12px;">Upgrade il tuo<br/><span style="color:var(--led2);">Lifestyle Digitale.</span></h2>
-        <p style="font-size:11px;color:rgba(246,243,238,.72);line-height:1.8;max-width:380px;font-family:var(--font-body);">Abbonamenti premium condivisi a prezzo esclusivo. Netflix, Spotify, ChatGPT Plus e altri — consegnati via email.</p>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;">
-          <span style="font-family:var(--font-display);font-size:clamp(20px,3vw,32px);color:var(--led2);">Da soli €3.50/mese</span>
-          <span style="font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;color:rgba(246,243,238,.72);text-decoration:line-through;">vs prezzi ufficiali</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-          <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#television></use></svg> Netflix</span>
-          <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#music-notes></use></svg> Spotify</span>
-          <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#robot></use></svg> ChatGPT+</span>
-          <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#palette></use></svg> Canva Pro</span>
-        </div>
-        <button onclick="location.href='subscriptions.html'" style="background:var(--led);color:var(--on-led);border:none;border-radius:999px;letter-spacing:.08em;padding:14px 32px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s;box-shadow:0 4px 20px rgba(142,121,99,.3);" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Esplora Digital Gear →</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- LATEST DROPS -->
-  <section style="padding:48px 24px;border-bottom:1px solid var(--border);">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px;flex-wrap:wrap;gap:8px;">
-      <h2 class="lf-section-title" data-i18n="sec.latest">Ultimi arrivi</h2>
-      <button class="btn-g" onclick="goNewArrivals()" style="padding:8px 18px;font-size:12px;min-height:0;white-space:nowrap;" data-i18n="sec.viewall">Vedi tutto →</button>
-    </div>
-    <div id="home-prods" class="pgrid"></div>
-  </section>
-
-  <!-- COMING SOON BANNER -->
-  <section style="background:var(--ink);padding:40px 24px;border-bottom:1px solid var(--border);overflow:hidden;position:relative;">
-    <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;z-index:1;">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="width:8px;height:8px;background:var(--led);border-radius:50%;display:inline-block;animation:blink 1.2s infinite;box-shadow:0 0 8px var(--led);"></span>
-          <span class="lf-eyebrow lf-eyebrow--on-dark">In arrivo</span>
-        </div>
-        <p class="bb" style="font-size:clamp(20px,5vw,32px);color:var(--on-ink);letter-spacing:2px;line-height:1;">Molti altri prodotti in arrivo prossimamente.</p>
-      </div>
-      <button onclick="document.getElementById('nl-mail').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('nl-mail').focus()" style="background:none;border:1.5px solid rgba(246,243,238,.5);border-radius:999px;color:var(--on-ink);padding:11px 20px;font-family:var(--font-body);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .2s;" onmouseover="this.style.borderColor='var(--led)';this.style.color='var(--led-text)'" onmouseout="this.style.borderColor='rgba(246,243,238,.5)';this.style.color='var(--w)'">Ricevi notifica →</button>
     </div>
   </section>
 
@@ -958,49 +837,35 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     </div>
   </section>
 
-  <!-- CATEGORY FEATURE BLOCKS -->
-  <section style="padding:56px 24px;border-bottom:1px solid var(--border);background:var(--w);">
-    <div style="max-width:1200px;margin:0 auto;">
-      <p class="lf-eyebrow" style="margin-bottom:10px;">Sfoglia per Categoria</p>
-      <h2 class="lf-section-title" style="margin-bottom:28px;color:var(--k);">Trova il tuo stile.</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;">
-
-        <div class="cat-block" onclick="showPg('shop');setTimeout(()=>setFilter('model','Sneakers'),80)" style="display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s;min-height:190px;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--shadow-sm)'">
-          <div style="flex:1;padding:28px 26px;display:flex;flex-direction:column;justify-content:center;">
-            <h3 class="bb" style="font-size:28px;margin-bottom:8px;color:var(--k);">Sneakers</h3>
-            <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:16px;">La collezione completa di sneakers 1:1, dai classici agli ultimi drop.</p>
-            <span style="font-size:13px;font-weight:600;color:var(--led-text);">Scopri →</span>
-          </div>
-          <div style="width:42%;background:url('look3.jpg') center/cover no-repeat;flex-shrink:0;"></div>
+  <!-- LFPOINTS PROMO + LIVE DISPLAY -->
+  <section style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);" class="grid-1-mob">
+    <div style="padding:48px 36px;border-right:1px solid var(--k);" class="pad-mob">
+      <div class="led-badge" style="margin-bottom:16px;">⬡ Programma Fedeltà</div>
+      <h2 class="lf-section-title" style="margin-bottom:18px;">LFPoints.<br/>Ogni Drop<br/>Ti Premia.</h2>
+      <p style="font-size:11px;line-height:1.9;color:var(--mid);max-width:300px;margin-bottom:24px;">
+        1€ speso = 1 LFPOINT.<br/>Accreditati al completamento dell'acquisto.<br/>Accumula e riscatta sconti: da €5 fino al 30%.
+      </p>
+      <button class="btn-led" onclick="showPg('lfpoints')">Scopri i Premi →</button>
+    </div>
+    <div style="background:var(--ink);color:var(--on-ink);padding:48px 36px;display:flex;flex-direction:column;justify-content:space-between;" class="pad-mob">
+      <p class="lf-eyebrow lf-eyebrow--on-dark" style="margin-bottom:12px;">Il Tuo Saldo</p>
+      <div>
+        <div class="bb" id="home-pts" style="font-size:clamp(72px,11vw,148px);line-height:.9;">000</div>
+        <p style="font-size:10.5px;letter-spacing:3px;color:rgba(246,243,238,.72);margin-top:10px;text-transform:uppercase;">LFPOINTS</p>
+        <div class="lf-hud" id="home-hud" hidden>
+          <div class="lf-hud-bar" id="home-hud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="lf-hud-fill" id="home-hud-fill" style="width:0%"></div></div>
+          <div class="lf-hud-txt"><span id="home-hud-txt"></span><span id="home-hud-num"></span></div>
         </div>
-
-        <div class="cat-block" onclick="showPg('shop');resetFilters()" style="display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s;min-height:190px;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--shadow-sm)'">
-          <div style="flex:1;padding:28px 26px;display:flex;flex-direction:column;justify-content:center;">
-            <h3 class="bb" style="font-size:28px;margin-bottom:8px;color:var(--k);">Streetwear</h3>
-            <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:16px;">Felpe, tee e capi statement dei brand più iconici.</p>
-            <span style="font-size:13px;font-weight:600;color:var(--led-text);">Scopri →</span>
-          </div>
-          <div style="width:42%;background:url('look2.jpg') center/cover no-repeat;flex-shrink:0;"></div>
+      </div>
+      <div style="border-top:1px solid #1e1e1e;padding-top:20px;display:flex;gap:32px;flex-wrap:wrap;">
+        <div>
+          <p class="bb" id="home-tier" style="font-size:22px;">—</p>
+          <p style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:2px;text-transform:uppercase;">Livello</p>
         </div>
-
-        <div class="cat-block" onclick="showPg('shop');resetFilters()" style="display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s;min-height:190px;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--shadow-sm)'">
-          <div style="flex:1;padding:28px 26px;display:flex;flex-direction:column;justify-content:center;">
-            <h3 class="bb" style="font-size:28px;margin-bottom:8px;color:var(--k);">Hype &amp; Luxury</h3>
-            <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:16px;">I pezzi più ricercati del momento, selezionati per te.</p>
-            <span style="font-size:13px;font-weight:600;color:var(--led-text);">Scopri →</span>
-          </div>
-          <div style="width:42%;background:url('look5.jpg') center/cover no-repeat;flex-shrink:0;"></div>
+        <div>
+          <p class="bb" id="home-spent" style="font-size:22px;">€0</p>
+          <p style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:2px;text-transform:uppercase;">Speso</p>
         </div>
-
-        <div class="cat-block" onclick="showPg('shop');resetFilters()" style="display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s;min-height:190px;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--shadow-sm)'">
-          <div style="flex:1;padding:28px 26px;display:flex;flex-direction:column;justify-content:center;">
-            <h3 class="bb" style="font-size:28px;margin-bottom:8px;color:var(--k);">Nuovi Drop</h3>
-            <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:16px;">Le ultime uscite ogni settimana. Sii sempre il primo.</p>
-            <span style="font-size:13px;font-weight:600;color:var(--led-text);">Scopri →</span>
-          </div>
-          <div style="width:42%;background:linear-gradient(135deg,var(--led),var(--led2));flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:44px;"><svg class=ic aria-hidden=true><use href=icons.svg#fire></use></svg></div>
-        </div>
-
       </div>
     </div>
   </section>
@@ -1106,31 +971,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     .rev-track.rev-static{animation:none;flex-wrap:wrap;width:auto;}
   </style>
 
-  <!-- LILLOFIND CLUB -->
-  <section style="padding:56px 24px;border-bottom:1px solid var(--border);background:var(--w);">
-    <div style="max-width:1200px;margin:0 auto;">
-      <div style="background:linear-gradient(120deg,#0b0b0b 0%,#2a2a2a 100%);border-radius:var(--radius-lg);padding:44px 40px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;box-shadow:var(--shadow);position:relative;overflow:hidden;">
-        <div style="position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;"></div>
-        <!-- Tessera membership -->
-        <div style="flex-shrink:0;width:240px;height:150px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);">
-          <div style="font-family:var(--font-display);font-size:26px;letter-spacing:3px;line-height:1;">LILLOFIND<br/><span style="font-size:12px;opacity:.85;letter-spacing:5px;">CLUB</span></div>
-          <div style="font-size:10.5px;letter-spacing:2px;opacity:.9;">MEMBER · ⬡ LFPOINTS</div>
-        </div>
-        <!-- Testo + benefici -->
-        <div style="flex:1;min-width:280px;color:#fff;position:relative;">
-          <h2 class="lf-section-title" style="margin-bottom:10px;">Entra nel LilloFind Club.</h2>
-          <p style="font-size:14px;line-height:1.7;opacity:.92;margin-bottom:20px;max-width:460px;">Offerte esclusive, accesso anticipato ai drop, bonus personali e molto altro. Iscrizione gratuita — guadagni LFPOINTS ad ogni acquisto.</p>
-          <div style="display:flex;gap:14px 28px;flex-wrap:wrap;margin-bottom:24px;">
-            <div style="font-size:13px;font-weight:600;">✦ 5% cashback in LFPoints</div>
-            <div style="font-size:13px;font-weight:600;">✦ Accesso anticipato ai drop</div>
-            <div style="font-size:13px;font-weight:600;">✦ Sconti esclusivi members</div>
-            <div style="font-size:13px;font-weight:600;">✦ Regali &amp; sorprese</div>
-          </div>
-          <button class="btn-w" onclick="showPg('auth')">Diventa Membro — Gratis</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
 </div>
 
@@ -2535,7 +2375,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   </div>
 
   <!-- Sign-off -->
-  <div class="foot-signoff">Fatto con <b><svg class=ic aria-hidden=true style="color:#d6dcb4"><use href=icons.svg#heart-fill></use></svg></b> · Spedito in tutto il mondo <b><svg class=ic aria-hidden=true><use href=icons.svg#globe-hemisphere-west></use></svg></b> · Pacchi curati con cura <b><svg class=ic aria-hidden=true><use href=icons.svg#package></use></svg></b></div>
+  <div class="foot-signoff">Fatto con <b><svg class=ic aria-hidden=true style="color:#e2c15a"><use href=icons.svg#heart-fill></use></svg></b> · Spedito in tutto il mondo <b><svg class=ic aria-hidden=true><use href=icons.svg#globe-hemisphere-west></use></svg></b> · Pacchi curati con cura <b><svg class=ic aria-hidden=true><use href=icons.svg#package></use></svg></b></div>
 
   <!-- Bottom bar -->
   <div style="padding:16px 24px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1200px;margin:0 auto;">
@@ -2809,33 +2649,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     const sEl=document.getElementById('home-spent'); if(sEl) sEl.textContent=udata?'€'+(udata.totalSpent||0).toFixed(0):'€0';
     if(document.getElementById('pg-lfpoints')?.classList.contains('on')) renderRewardsTable();
     renderRecentlyViewed();
-    // Mostra banner vault se primo ordine completato
-    let _vb=false; try{ _vb=localStorage.getItem('lf_show_vault_banner')==='1'; if(_vb) localStorage.removeItem('lf_show_vault_banner'); }catch(_){}
-    if(_vb) setTimeout(showVaultUnlockBanner, 400);
   }
-
-  function showVaultUnlockBanner(){
-    const el=document.getElementById('vault-unlock-banner');
-    if(!el) return;
-    el.style.display='flex';
-    let s=5;
-    const cd=document.getElementById('vault-banner-cd');
-    if(cd) cd.textContent=s;
-    const iv=setInterval(()=>{
-      s--;
-      if(cd) cd.textContent=s;
-      if(s<=0){ clearInterval(iv); closeVaultBanner(); }
-    },1000);
-    el._iv=iv;
-  }
-
-  window.closeVaultBanner=function(){
-    const el=document.getElementById('vault-unlock-banner');
-    if(!el) return;
-    if(el._iv) clearInterval(el._iv);
-    el.style.opacity='0';
-    setTimeout(()=>{ el.style.display='none'; el.style.opacity='1'; },350);
-  };
 
   function renderRecentlyViewed(){
     const rv = lfLeggiLS('lf_rv',[]);
@@ -5168,9 +4982,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     // try/catch: con lo storage bloccato un errore qui fermava la conferma
     // dell'ordine GIÀ PAGATO (carrello non svuotato, niente riepilogo).
     try{
-      if(!localStorage.getItem('lf_orders_placed')){
-        localStorage.setItem('lf_show_vault_banner','1');
-      }
       localStorage.setItem('lf_orders_placed','1');
     }catch(_){}
     updateNav(user,udata); updateHomeDisplay();
@@ -7522,22 +7333,6 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   })();
 
 </script>
-
-<!-- ── Vault Unlock Banner ────────────────────────────────────── -->
-<div id="vault-unlock-banner" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#0a0a0a;border:2px solid var(--led);max-width:420px;width:100%;padding:36px 28px;text-align:center;box-shadow:none;position:relative;">
-    <div style="font-family:var(--font-display);font-size:13px;letter-spacing:4px;color:var(--led-text);margin-bottom:12px;">LF VAULT</div>
-    <div style="font-size:40px;margin-bottom:16px;"><svg class=ic aria-hidden=true><use href=icons.svg#lock-open></use></svg></div>
-    <p style="font-family:var(--font-display);font-size:26px;letter-spacing:2px;color:#fff;margin-bottom:8px;line-height:1.2;">COMPLIMENTI!</p>
-    <p style="font-size:13px;color:#bbb;margin-bottom:20px;line-height:1.5;">Hai sbloccato l'accesso a <strong style="color:var(--led-text);">LF Vault</strong></p>
-    <div style="background:#0d0d00;border:1px solid var(--led);padding:14px 20px;margin-bottom:24px;display:inline-block;">
-      <span style="font-size:10.5px;letter-spacing:3px;color:rgba(246,243,238,.72);text-transform:uppercase;display:block;margin-bottom:4px;">Password di accesso</span>
-      <span style="font-family:var(--font-mono);font-size:32px;color:var(--led-text);font-weight:700;letter-spacing:6px;">2809</span>
-    </div>
-    <p style="font-size:11px;color:#555;margin-bottom:20px;">Questo banner si chiude automaticamente in <span id="vault-banner-cd" style="color:var(--led-text);font-weight:700;">5</span>s</p>
-    <button onclick="closeVaultBanner();window.location.href='vault.html'" style="background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:var(--font-display);font-size:15px;letter-spacing:3px;padding:12px 32px;width:100%;">ACCEDI AL VAULT</button>
-  </div>
-</div>
 
 <!-- ── Lightbox ──────────────────────────────────────────────── -->
 <div id="lf-lightbox" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);cursor:zoom-out;align-items:center;justify-content:center;">

@@ -6,21 +6,22 @@ Aggiornato: 2026-12-03 · restyling nero/bianco/oro e acquisto più semplice
 - Shop su lillofind.shop (catalogo Yupoo + WooCommerce), backend Cloudflare Worker, Firestore gratuito.
 - Nuovi colori nero / bianco / oro (PR #392): token in `theme-v3.css` e `style.css`; pulsanti neri, oro in modalità scura; testo sui pulsanti dal token `--on-led`.
 - Acquisto (PR #393): taglia e colore si scelgono nella scheda prodotto e l'articolo va subito nel carrello; il carrello scrive taglia e colore.
-- Spedizione di gruppo tolta dal sito. Pubblicazione Instagram ferma (scelta di Alex).
+- Spedizione di gruppo e LF Vault tolti dal sito (vault.html → redirect alla home in firebase.json).
+- Home accorciata: apertura, categorie, ultimi arrivi, scelti per te, marchi, LFPoints, garanzie (+ visti di recente e recensioni se ci sono). Pubblicazione Instagram ferma (scelta di Alex).
 - Accesso admin: admin@lillofind.com ha il permesso admin (workflow «Accesso admin», PR #391).
 
 ## Aperto / in corso
 - Restyling, chiesto da Alex: «semplifica molte zone», soprattutto su PC. Fatti colori, scheda prodotto, carrello e menu PC.
-- Da fare: home più corta (su telefono ~11.000 px, 15 sezioni), meno finestre all'arrivo (benvenuto + cookie), pannello admin.
+- Da fare: meno finestre all'arrivo (benvenuto + cookie), pannello admin più semplice.
 - Bot Telegram (passo 2 della ricerca per foto): aspetta il secret `TELEGRAM_BOT_TOKEN` nel Worker.
 - `SICUREZZA.md` «Da fare dopo il merge», punti 1-6: da verificare con Alex.
 
 ## Prossimo passo consigliato
-- Accorciare la home: unire LFPoints/Registrati/Club, togliere i doppioni; proporre ad Alex l'elenco delle sezioni prima di tagliare.
+- Chiedere ad Alex com'è la home nuova; poi finestre all'arrivo o pannello admin.
 
 ## Decisioni recenti di Alex ancora valide
 - Costo zero (niente Blaze). Merge sempre dopo CI verde.
-- Palette nero / bianco / oro. Niente Spedizione di gruppo. Niente post su Instagram.
+- Palette nero / bianco / oro. Niente Spedizione di gruppo né LF Vault. Niente post su Instagram.
 - Prezzi Earhive: costo + massimo 15 $.
 
 ## Attenzione
