@@ -9,6 +9,9 @@
   ],
   "hosting": {
     "public": "dist",
+    "redirects": [
+      { "source": "/vault.html", "destination": "/", "type": 301 }
+    ],
     "ignore": ["**/.*", "**/*.md"],
     "headers": [
       {

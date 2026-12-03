@@ -170,11 +170,11 @@ const INDEX = [
     const inp=document.getElementById('vs-file'); inp.files=dt.files; inp.dispatchEvent(new Event('change'));
   })()`, "document.querySelectorAll('#vs-modal .vs-card').length===2 && /Identico/.test(document.getElementById('vs-modal').textContent) && !window.__xss"],
 ];
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=vault.html
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
 for (const width of [390, 1280]) {
   if (want('index.html')) for (const theme of ['light', 'dark']) await run('index.html', INDEX, { width, theme });
-  for (const f of ['subscriptions.html', 'vault.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
+  for (const f of ['subscriptions.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
 }
 
 // localStorage rotto (JSON a meta', tipi sbagliati): prima un solo parse

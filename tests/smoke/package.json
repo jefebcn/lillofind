@@ -2,7 +2,7 @@
   "name": "lillofind-smoke",
   "private": true,
   "type": "module",
-  "description": "Smoke test del frontend: errori JS, scroll orizzontale e contrasto AA su index, subscriptions, vault, stream",
+  "description": "Smoke test del frontend: errori JS, scroll orizzontale e contrasto AA su index, subscriptions, stream",
   "scripts": {
     "test": "node smoke.mjs"
   },

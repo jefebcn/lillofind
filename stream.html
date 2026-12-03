@@ -14,7 +14,7 @@
 <style>
 /* ══════════════════════════════════════════════════════════════
    LILLOFIND Stream — pagina autocontenuta, tema scuro.
-   Nel repo le pagine scure (admin, vault, subscriptions) si
+   Nel repo le pagine scure (admin, subscriptions) si
    dichiarano tali per conto proprio: style.css è la palette chiara.
    ══════════════════════════════════════════════════════════════ */
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -295,7 +295,7 @@ const fmtTime = s => {
   return (h? h+':'+String(m).padStart(2,'0') : String(m)) + ':' + String(x).padStart(2,'0');
 };
 
-// ── Firebase: stesso pattern di attesa di vault.html ────────────
+// ── Firebase: stesso pattern di attesa delle altre pagine ────────────
 function waitFB(cb, tries=0){
   if(window.__fb && window.lfCallable) cb();
   else if(tries<50) setTimeout(()=>waitFB(cb,tries+1),100);
