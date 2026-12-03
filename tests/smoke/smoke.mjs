@@ -7,7 +7,7 @@
 //   · nessuno scroll orizzontale
 //   · contrasto WCAG AA su tutto il testo visibile
 //   · le viste principali si aprono (home, shop, prodotto, carrello, LFPoints, profilo)
-// In caso di errore salva gli screenshot in tests/smoke/out/.
+// In caso di errore salva gli screenshot in tests/smoke/out/ (con SHOTS=1 quelli di tutte le viste).
 // ══════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -132,6 +132,7 @@ async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
     const aa = (await page.evaluate(CONTRAST)).filter(x => !AA_IGNORE(x));
     aa.slice(0, 8).forEach(x => problems.push(`contrasto ${x.ratio}:1 (${x.px}px) "${x.t}" ${x.id || x.cls}`));
     if (errors.length) problems.push(...errors.splice(0).map(e => 'errore JS: ' + e));
+    if (process.env.SHOTS) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, 'vista_' + tag.replace(/[^a-z0-9]+/gi, '_') + '.png') }).catch(() => {}); }
     if (problems.length) {
       failures.push([tag, problems]);
       fs.mkdirSync(OUT, { recursive: true });
@@ -151,7 +152,10 @@ const INDEX = [
   ['click card', "closeProd();showPg('shop');document.querySelector('#pg-shop .pcard').click()", "document.getElementById('prod-modal').classList.contains('open')"],
   ['prodotto ostile', "closeProd();openProduct('p8')", "document.getElementById('prod-modal').classList.contains('open') && !window.__xss && /Giacca/.test(document.getElementById('prod-modal').textContent)"],
   ['condividi/guida taglie', "document.querySelector('#prod-modal [data-act=sizeguide]').click()", "!window.__xss"],
-  ['carrello', "document.getElementById('lf-sizeguide')?.remove();closeProd();showPg('cart')", "document.querySelector('#pg-cart.on')!==null && !window.__xss"],
+  // acquisto dalla scheda: senza taglia avvisa e non apre altre finestre; con la taglia aggiunge subito
+  ['aggiungi senza taglia', "(async()=>{document.getElementById('lf-sizeguide')?.remove();closeProd();openProduct('p0');await new Promise(r=>setTimeout(r,500));document.querySelector('#prod-modal [data-act=buy]').click();})()", "document.getElementById('pd-sz-err').style.display==='block' && document.getElementById('prod-modal').classList.contains('open') && !document.getElementById('size-picker-modal').classList.contains('open')"],
+  ['aggiungi con taglia', "document.querySelector('#pd-sizes .pd-sz[data-v=M]').click();document.querySelector('#prod-modal [data-act=buy]').click()", "document.querySelector('#pd-sizes .pd-sz.on')?.dataset.v==='M' && JSON.parse(localStorage.getItem('lf_cart')||'[]').some(i=>i.id==='p0'&&i.size==='M')"],
+  ['carrello', "closeProd();showPg('cart')", "document.querySelector('#pg-cart.on')!==null && !window.__xss && [...document.querySelectorAll('#pg-cart .ct-opt')].some(e=>/Colore/.test(e.textContent))"],
   ['lfpoints', "showPg('lfpoints')", "document.querySelector('#pg-lfpoints.on')!==null"],
   ['profilo', "showPg('profile')", "document.querySelector('#pg-profile.on')!==null"],
   // ricerca per foto: i prodotti arrivano già dal Worker (matches), anche con nomi ostili
