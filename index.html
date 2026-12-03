@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-12-03.4';
+  window.LF_BUILD='2026-12-03.5';
   (function(){
     var last=0;
     function busy(){
@@ -582,6 +582,8 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     </div>
   </div>
 </header>
+<!-- Banner app FantaTitano: subito sotto il logo, su tutte le pagine -->
+<a id="app-banner" href="https://fantatitano.site/link" target="_blank" rel="noopener"><svg class=ic aria-hidden=true><use href=icons.svg#device-mobile></use></svg> Scarica l'app <b>FantaTitano</b> <span aria-hidden="true">→</span></a>
 
 
 <!-- ════════════════════════════════════════════════════════
@@ -610,11 +612,11 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
              contengono testo di template ("Stuck in the void", "Lost in comfort",
              "At Conceptial…"). Per aggiungere una foto: un <img> qui e aggiorna
              durata/keyframes qui sotto (6s per slide). -->
-        <img src="look1.jpg" class="hero-slide-img" style="animation-delay:0s;" alt="LilloFind drop" fetchpriority="high"/>
-        <img src="look2.jpg" class="hero-slide-img" style="animation-delay:-24s;" alt="" loading="lazy"/>
-        <img src="look3.jpg" class="hero-slide-img" style="animation-delay:-18s;" alt="" loading="lazy"/>
-        <img src="look4.jpg" class="hero-slide-img" style="animation-delay:-12s;" alt="" loading="lazy"/>
-        <img src="look5.jpg" class="hero-slide-img" style="animation-delay:-6s;" alt="" loading="lazy"/>
+        <img src="drop1.webp" class="hero-slide-img" style="animation-delay:0s;" alt="LilloFind drop" fetchpriority="high" width="900" height="1125"/>
+        <img src="drop4.webp" class="hero-slide-img" style="animation-delay:-24s;" alt="" loading="lazy" width="900" height="1125"/>
+        <img src="drop3.webp" class="hero-slide-img" style="animation-delay:-18s;" alt="" loading="lazy" width="900" height="1125"/>
+        <img src="look1.webp" class="hero-slide-img" style="animation-delay:-12s;" alt="" loading="lazy" width="736" height="736"/>
+        <img src="drop2.webp" class="hero-slide-img" style="animation-delay:-6s;" alt="" loading="lazy" width="900" height="1125"/>
         <div class="hero-dots" aria-hidden="true"><i style="animation-delay:0s;"></i><i style="animation-delay:-24s;"></i><i style="animation-delay:-18s;"></i><i style="animation-delay:-12s;"></i><i style="animation-delay:-6s;"></i></div>
       </div>
       <!-- Testo -->
@@ -662,6 +664,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         .hero-text .led-badge span:first-child{background:#fff!important;}
         .hero-text h1{color:#fff!important;font-size:clamp(40px,11.5vw,58px);}
         .hero-text h1 span{color:#e2c15a!important;}
+        .hero-text .btn-led{background:#d4af37!important;color:#0b0b0b!important;}
         .hero-divider-line,.hero-features{display:none!important;}
         .hero-tagline{color:rgba(255,255,255,.9)!important;font-size:14.5px!important;margin:10px 0 16px!important;}
         .hero-cta-row{justify-content:flex-start;}
@@ -3439,7 +3442,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
             <button onclick="document.getElementById('lf-sizeguide').remove()" aria-label="Chiudi" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--mid);min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin:-10px -10px -10px 0;">×</button>
           </div>
           <div style="padding:14px 16px 18px;">
-            <img src="${lfEsc(pImg(_p.sizeChart))}" alt="Tabella taglie del modello" style="width:100%;height:auto;display:block;border-radius:10px;background:#fff;" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'Tabella non disponibile al momento.'}))">
+            <img src="${lfEsc(pImg(_p.sizeChart, true))}" alt="Tabella taglie del modello" style="width:100%;height:auto;display:block;border-radius:10px;background:#fff;" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'Tabella non disponibile al momento.'}))">
             <p style="font-size:11px;color:var(--dim);margin-top:12px;line-height:1.6;">Misure del capo in cm, prese dal produttore. «Jin» = mezzo chilo (1 jin = 0,5 kg). In caso di dubbio tra due taglie scegli la più grande o scrivici.</p>
           </div>
         </div>
@@ -4276,7 +4279,10 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     if(!num && rank(sorted[0])===999) return a.join(' · ');
     return sorted[0]+'–'+sorted[sorted.length-1];
   }
-  function pImg(url){
+  // keep=true lascia la dimensione dell'URL (zoom, tabelle taglie); senza,
+  // le foto Yupoo vanno in "small" (500 px): per card e miniature basta e pesa
+  // la metà di "medium" (800 px), che prima scaricavano anche i telefoni.
+  function pImg(url, keep){
     if(!url) return '';
     // L'URL arriva dal fornitore: solo http(s) (o data:image), e i caratteri che chiudono un
     // attributo o una stringa (" ' < > \ ` spazi) diventano %xx, che in un
@@ -4286,8 +4292,10 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     u=u.replace(/["'<>\\`\s]/g, c=>encodeURIComponent(c));
     // Estrai l'URL originale se già passato attraverso un proxy
     const inner=u.includes('?url=') ? decodeURIComponent(u.split('?url=')[1].split('&')[0]) : u;
-    if(inner.includes('yupoo.com')||inner.includes('yunjifen.com'))
-      return (window.LF_WORKER_BASE?window.LF_WORKER_BASE+'/proxyImage':_PROXY)+'?url='+encodeURIComponent(inner)+'&v=2';
+    if(inner.includes('yupoo.com')||inner.includes('yunjifen.com')){
+      const sized=keep?inner:inner.replace(/(photo\.yupoo\.com\/[^?#]+\/)(?:medium|big|large)\.(jpe?g|png|webp)/i,'$1small.$2');
+      return (window.LF_WORKER_BASE?window.LF_WORKER_BASE+'/proxyImage':_PROXY)+'?url='+encodeURIComponent(sized)+'&v=2';
+    }
     return u;
   }
   // Variante ad alta risoluzione per il modal/zoom: Yupoo espone small/medium/
@@ -4296,8 +4304,10 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     if(!url) return '';
     let inner=url.startsWith('//')?'https:'+url:url;
     if(inner.includes('?url=')) inner=decodeURIComponent(inner.split('?url=')[1].split('&')[0]);
-    inner=inner.replace(/\/(small|medium|square|thumb)\.(jpe?g|png|webp)(\?|$)/i,'/large.$2$3');
-    return pImg(inner);
+    // telefono: "big" (1080 px) basta per lo schermo; PC: "large" (1286 px)
+    const hi=(window.innerWidth||1200)<700?'big':'large';
+    inner=inner.replace(/\/(small|medium|square|thumb|big|large)\.(jpe?g|png|webp)(\?|$)/i,'/'+hi+'.$2$3');
+    return pImg(inner, true);
   }
 
   // ── Cart — peso e spedizione ───────────────────────────
