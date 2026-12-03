@@ -33,7 +33,7 @@
      --led-text = oro scuro usato come colore del testo (i fondi restano --led) */
   --ink:#0b0b0b;
   --on-ink:#ffffff;
-  --led-text:#8a6a10;     /* oro scuro per il testo in evidenza (5:1 su bianco) */
+  --led-text:#735608;     /* oro scuro per il testo in evidenza (≥5:1 anche sulla tinta oro) */
   --danger:#c0392b;       /* azioni distruttive / errori (5.4:1 su bianco) */
   --dg1:var(--led2);      /* il banner Digital usa la palette brand, niente taupe */
   --dg2:var(--led);

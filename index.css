@@ -646,7 +646,7 @@ img{ -webkit-user-drag:none; user-select:none; }
 /* ── GENDER TABS ─────────────────────────────────── */
 .g-tab{padding:6px 20px;border-radius:999px;border:1.5px solid var(--k);background:transparent;font-size:12px;cursor:pointer;font-weight:600;letter-spacing:.5px;transition:all .15s;color:var(--mid);}
 .g-tab:hover{border-color:var(--led);color:var(--led-text);}
-.g-tab.active{background:var(--led);border-color:var(--led);color:#fff;font-weight:700;}
+.g-tab.active{background:var(--led);border-color:var(--led);color:var(--on-led);font-weight:700;}
 /* ── SKELETON LOADING ────────────────────────────── */
 .skel{background:#e8e8e8;border-radius:0;animation:skel-pulse 1.5s ease-in-out infinite;}
 @keyframes skel-pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
@@ -791,7 +791,7 @@ img{ -webkit-user-drag:none; user-select:none; }
   font-family:var(--font-body);text-align:center;
 }
 .gtrio-btn:hover{border-color:var(--led);color:var(--led-text);}
-.gtrio-btn.active{border-color:var(--led);color:#fff;background:var(--led);}
+.gtrio-btn.active{border-color:var(--led);color:var(--on-led);background:var(--led);}
 
 /* accordion sections */
 .fsec{border-bottom:1px solid var(--border);}
@@ -828,7 +828,7 @@ img{ -webkit-user-drag:none; user-select:none; }
   color:var(--mid);min-width:36px;min-height:36px;font-size:11px;
 }
 #filter-aside .size-box:hover{border-color:var(--led);color:var(--led-text);background:var(--accent-soft);}
-#filter-aside .size-box.on{border-color:var(--led);color:#fff;background:var(--led);}
+#filter-aside .size-box.on{border-color:var(--led);color:var(--on-led);background:var(--led);}
 
 /* swatches in sidebar */
 #filter-aside .swatch-label{color:var(--mid);}
@@ -866,7 +866,7 @@ img{ -webkit-user-drag:none; user-select:none; }
    disattivato sembrava ancora selezionato */
 @media(hover:hover){.mfd-body .chip:hover{background:var(--led);color:var(--on-led);border-color:var(--led);}}
 .mfd-body .size-box{border-color:var(--border-2);background:var(--card);color:var(--mid);min-width:40px;min-height:40px;border-radius:var(--radius-sm);}
-.mfd-body .size-box.on{border-color:var(--led);color:#fff;background:var(--led);}
+.mfd-body .size-box.on{border-color:var(--led);color:var(--on-led);background:var(--led);}
 .mfd-body .fs-grp{font-size:10.5px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;margin:10px 0 6px;font-weight:600;}
 #mob-filter-btn{
   position:fixed;bottom:80px;right:16px;z-index:700;
