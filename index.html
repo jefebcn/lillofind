@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-12-03.3';
+  window.LF_BUILD='2026-12-03.4';
   (function(){
     var last=0;
     function busy(){
@@ -592,6 +592,17 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 
   <!-- HERO — Mobile-first: globe fills top, content anchored to bottom -->
   <section id="pg-hero-section" style="position:relative;overflow:hidden;border-bottom:1px solid var(--border);background:var(--w);">
+    <!-- Ricerca: prima cosa della home, come si aspetta chi entra in un negozio online -->
+    <form class="home-search" id="home-search" role="search" onsubmit="event.preventDefault();homeSearchGo();">
+      <div class="hs-box">
+        <svg class=ic aria-hidden=true><use href=icons.svg#magnifying-glass></use></svg>
+        <input id="home-search-in" type="search" enterkeyhint="search" placeholder="Cerca prodotti, brand, modelli…" autocomplete="off" aria-label="Cerca nello shop" oninput="homeSuggest(this.value)"/>
+        <button type="button" class="hs-cam" onclick="openVisualSearch()" aria-label="Cerca con una foto" title="Cerca con una foto"><svg class=ic aria-hidden=true><use href=icons.svg#camera></use></svg></button>
+        <button type="submit" class="hs-go">Cerca</button>
+      </div>
+      <div id="home-search-drop" class="search-drop"></div>
+    </form>
+
     <div class="hero-wrap">
       <!-- Poster crossfade -->
       <div class="hero-frame">
@@ -7040,6 +7051,34 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   // ══════════════════════════════════════════════════════════════
   let _liveSearchTimer = null;
 
+  // Ricerca della home: suggerimenti mentre scrivi, Invio porta ai risultati nello shop
+  let _hsTimer=null;
+  window.homeSuggest=function(val){
+    const drop=document.getElementById('home-search-drop'); if(!drop) return;
+    const q=String(val||'').trim().toLowerCase();
+    clearTimeout(_hsTimer);
+    if(q.length<2){ drop.classList.remove('open'); return; }
+    _hsTimer=setTimeout(()=>{
+      const prods=(typeof products!=='undefined')?products:[];
+      const m=prods.filter(p=>p&&p.hidden!==true&&_lfMatchQ(p,q)).slice(0,5);
+      drop.innerHTML=m.length?m.map(p=>`
+        <div class="search-drop-item" data-open-pid="${lfEsc(p.id)}">
+          ${p.imageUrl?`<img src="${pImg(p.imageUrl)}" class="search-drop-thumb" alt="" onerror="this.style.visibility='hidden'">`:'<div class="search-drop-thumb"></div>'}
+          <div class="search-drop-info"><div class="search-drop-name">${p.name?cleanTitle(p.name):'—'}</div><div class="search-drop-brand">${lfEsc(p.brand||'')}</div></div>
+          <div class="search-drop-price">€${(p.price||0).toFixed(0)}</div>
+        </div>`).join('')+`<button type="submit" class="search-drop-all">Vedi tutti i risultati →</button>`
+        :(prods.length?'<div class="search-drop-empty">Nessun risultato</div>':'<div class="search-drop-empty">Caricamento catalogo…</div>');
+      drop.classList.add('open');
+      drop.onclick=e=>{ if(e.target.closest('[data-open-pid]')) drop.classList.remove('open'); };
+    },120);
+  };
+  window.homeSearchGo=function(){
+    const inp=document.getElementById('home-search-in'), q=(inp&&inp.value||'').trim();
+    document.getElementById('home-search-drop')?.classList.remove('open');
+    showPg('shop');
+    setTimeout(()=>{ const s=document.getElementById('shop-search'); if(s) s.value=q; searchShop(q); },80);
+  };
+  document.addEventListener('click',e=>{ if(!e.target.closest||!e.target.closest('#home-search')) document.getElementById('home-search-drop')?.classList.remove('open'); });
   window.liveSearch = function(val){
     // Debounced grid filter via rAF
     if(window._lsRaf) cancelAnimationFrame(window._lsRaf);
