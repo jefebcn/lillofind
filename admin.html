@@ -33,6 +33,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="style.css"/>
+<!-- Pannello scuro: il brand è l'oro (in style.css è il nero del negozio chiaro) -->
+<style>:root{--led:#d4af37;--led2:#e2c15a;--on-led:#0b0b0b;--led-text:#e2c15a;--gold:#c9a227;}</style>
 
 <!-- Firebase -->
 <script type="module" src="firebase.js"></script>
@@ -2900,6 +2902,12 @@ waitFB(()=>{
   }
   function enName(n){ return String(n||'').replace(/[A-Za-zÀ-ÿ]+/g, w=>{ const t=_EN_WORD[w.toLowerCase()]; if(!t) return w; return w[0]===w[0].toUpperCase()?_cap(t):t; }); }
   // i.variant = foto scelta dal cliente (1…n) nei prodotti con più capi nelle foto
+  // Colore scelto dal cliente, in italiano: la foto (variante) vince sul testo
+  function colorLabel(i){
+    if(i&&i.variant) return 'come nella foto '+(+i.variant)+(i.variantOf?' di '+(+i.variantOf):'');
+    const c=String((i&&i.color)||'').trim();
+    return (c&&!/^come in foto$/i.test(c))?c:'come in foto';
+  }
   function enSpecs(i){ return [i.size?('Size '+enSize(i.size)):'', i.variant?('Variant: photo '+i.variant+(i.variantOf?'/'+i.variantOf:'')+' (see image)'):'', i.color?('Color '+enColor(i.color)):'', ...enExtras(i.addonSummary?[i.addonSummary]:[])].filter(Boolean).join(' · '); }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -3169,7 +3177,7 @@ waitFB(()=>{
         const lbDetails = [
           i.brand ? `<span style='color:#aaa'>Brand</span> &nbsp;${escH(i.brand)}` : '',
           i.size  ? `<span style='color:#aaa'>Taglia</span> &nbsp;${escH(i.size)}` : '',
-          i.color ? `<span style='color:#aaa'>Colore</span> &nbsp;${escH(i.color)}` : '',
+          !i.isDigital ? `<span style='color:#aaa'>Colore</span> &nbsp;${escH(colorLabel(i))}` : '',
           i.boxOption==='con_scatola' ? `<span style='color:#aaa'>Scatola</span> &nbsp;📦 Inclusa` : i.boxOption==='senza_scatola' ? `<span style='color:#aaa'>Scatola</span> &nbsp;Non inclusa` : '',
           i.isDigital ? `<span style='color:#aaa'>Durata</span> &nbsp;${i.qty>1?i.qty+' mesi':'1 mese'}` : `<span style='color:#aaa'>Qtà</span> &nbsp;x${i.qty}`,
           `<span style='color:#aaa'>Prezzo unit.</span> &nbsp;€${(i.price||0).toFixed(2)}`,
@@ -3200,8 +3208,11 @@ waitFB(()=>{
           <div style="flex:1;min-width:0;${imgSrc?'cursor:pointer;':''}" ${onclickAttr}>
             <p style="font-size:15px;font-weight:600;line-height:1.3;margin-bottom:3px;${_na?'text-decoration:line-through;':''}">${escH(i.name||'—')}</p>
             ${_na?'<p style="font-size:11px;font-weight:700;letter-spacing:1px;color:#ff8a8a;margin-bottom:3px;">NON DISPONIBILE · tolto dall\'ordine</p>':''}
-            <p style="font-size:13px;color:rgba(255,255,255,.55);">${i.brand?escH(i.brand)+' · ':''}${i.size?'Sz '+escH(i.size):''}${box}</p>
-            ${i.variant?`<p style="font-size:12px;font-weight:700;color:var(--led);margin-top:2px;">Variante: foto ${+i.variant}${i.variantOf?' di '+(+i.variantOf):''} (quella in miniatura)</p>`:''}
+            <p style="font-size:13px;color:rgba(255,255,255,.55);">${i.brand?escH(i.brand):''}${box}</p>
+            ${i.isDigital?'':`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;">
+              <span style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.1);color:#fff;">Taglia <b>${escH(i.size||'unica')}</b></span>
+              <span style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.5);color:#f1d98a;">Colore <b>${escH(colorLabel(i))}</b>${i.variant?' · è la foto in miniatura':''}</span>
+            </div>`}
             ${src && safeUrl(src.url) ? `<a href="${escH(safeUrl(src.url))}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--led);text-decoration:none;">🔗 Fonte: ${src.exact?'album esatto':escH(src.label)} (${escH(src.site)})</a>` : (src ? `<span style="display:inline-block;margin-top:5px;font-size:11px;color:rgba(255,255,255,.35);">🔗 Fonte: ${escH(src.label)}</span>` : '')}
           </div>
           <div style="text-align:right;flex-shrink:0;">
@@ -3382,7 +3393,7 @@ waitFB(()=>{
     lfLiveItems(o).forEach(i=>{
       const q=i.qty||1;
       const tot=((i.price||0)*q).toFixed(2);
-      const det=[i.brand,i.size?'Tg '+i.size:'',i.variant?'foto '+i.variant:'',i.color].filter(Boolean).join(' · ');
+      const det=[i.brand,i.size?'Tg '+i.size:'',i.isDigital?'':'colore '+colorLabel(i)].filter(Boolean).join(' · ');
       L.push('• '+(i.name||'—')+(det?' ('+det+')':'')+' ×'+q+' — €'+tot);
     });
     (o.items||[]).filter(i=>i.unavailable).forEach(i=>L.push('🚫 '+(i.name||'—')+(i.size?' (Tg '+i.size+')':'')+' — non più disponibile, tolto dall\'ordine'));
@@ -3431,7 +3442,7 @@ waitFB(()=>{
     const pay={card:'Carta',paypal:'PayPal',bonifico:'Bonifico'}[o.payment]||o.payment||'—';
     const rows=lfLiveItems(o).map(i=>{
       const q=i.qty||1;
-      const det=[i.brand,i.size?'Tg '+i.size:'',i.color].filter(Boolean).join(' · ');
+      const det=[i.brand,i.size?'Tg '+i.size:'',i.isDigital?'':'colore '+colorLabel(i)].filter(Boolean).join(' · ');
       return `<tr><td>${escH(i.name||'—')}${det?'<br><span class="det">'+escH(det)+'</span>':''}</td>`
         +`<td class="c">${q}</td><td class="r">€${(i.price||0).toFixed(2)}</td>`
         +`<td class="r">€${((i.price||0)*q).toFixed(2)}</td></tr>`;
