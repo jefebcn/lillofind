@@ -927,3 +927,10 @@ img{ -webkit-user-drag:none; user-select:none; }
   .hs-box input{font-size:16px;padding:8px 2px;}
   .hs-go{display:none;}
 }
+
+/* ── Banner app FantaTitano (sotto il logo) ── */
+#app-banner{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;background:var(--ink);color:var(--on-ink);
+  font-size:12.5px;letter-spacing:.3px;text-decoration:none;border-bottom:1px solid var(--border);}
+#app-banner b{color:#e2c15a;font-weight:800;}
+#app-banner .ic{color:#e2c15a;}
+#app-banner:hover b{text-decoration:underline;text-underline-offset:3px;}
