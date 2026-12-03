@@ -14,7 +14,7 @@ on:
       emails:
         description: 'Email da rendere admin (separate da spazio)'
         required: false
-        default: 'yishionvt@gmail.com'
+        default: 'yishionvt@gmail.com admin@lillofind.com'
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
         working-directory: scripts
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/gcloud-key.json
-          EMAILS: ${{ github.event.inputs.emails || 'yishionvt@gmail.com' }}
+          EMAILS: ${{ github.event.inputs.emails || 'yishionvt@gmail.com admin@lillofind.com' }}
         run: |
           npm init -y >/dev/null
           npm install --no-audit --no-fund firebase-admin@12 >/dev/null
