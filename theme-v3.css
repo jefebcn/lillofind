@@ -2,8 +2,8 @@
    LILLOFIND — Theme v3 «Evoluzione pulita»
    Da caricare DOPO style.css e dopo i <style> di index.html.
    Regole:
-   · 1 colore brand (salvia) + 1 solo accento "drop" (arancio bruciato)
-     usato SOLO per urgenza / sconti / sold-out imminente.
+   · Nero / bianco / oro: pulsanti neri (oro in dark mode), oro per
+     accenti, punti e promo; nient'altro.
    · Niente lime/neon residuo del vecchio tema LED.
    · Testo minimo 10.5px, contrasto AA (≥4.5:1) su tutto il testo piccolo.
    · Badge: 3 tipi, stessa forma (radius 6px, maiuscolo, 10px, 700).
@@ -11,26 +11,29 @@
 
 /* ── 1. TOKENS ─────────────────────────────────────────────── */
 :root{
-  --k:#1d1d1a;            /* inchiostro */
-  --w:#f6f3ee;            /* crema pagina */
+  --k:#0b0b0b;            /* inchiostro: nero */
+  --w:#f5f5f3;            /* pagina: bianco caldo appena accennato */
   --card:#ffffff;
-  --led:#5f6744;          /* salvia brand (bianco sopra = 6:1) */
-  --led-hover:#4d5437;
-  --led2:#a9b183;         /* salvia chiaro — SOLO su fondi scuri */
-  --accent-soft:#eceee3;
-  --drop:#b8471f;         /* accento unico: urgenza / promo (bianco sopra = 5.3:1) */
-  --drop-soft:#f7e4da;
-  --mid:#5c5b54;          /* testo secondario */
-  --dim:#64625a;          /* era #a6a49b (2.2:1) → ≥4.5:1 anche sui beige più scuri (#e8e4da) */
-  --border:#e6e1d6;
-  --border-2:#d3ccbe;
-  --ink-soft:#34342f;
+  --led:#0b0b0b;          /* brand: nero (pulsanti principali) */
+  --led-hover:#262626;
+  --on-led:#ffffff;       /* testo sopra --led */
+  --led2:#d4af37;         /* oro chiaro — SOLO su fondi scuri */
+  --gold:#c9a227;         /* oro pieno: badge, punti, dettagli */
+  --accent-soft:#f7f0dc;  /* tinta oro tenue */
+  --drop:#c9a227;         /* accento unico: urgenza / promo, in oro (testo nero sopra = 9:1) */
+  --on-drop:#0b0b0b;
+  --drop-soft:#f7f0dc;
+  --mid:#555552;          /* testo secondario */
+  --dim:#5f5f5b;          /* ≥4.5:1 anche sul fondo pagina */
+  --border:#e6e5e1;
+  --border-2:#cfcdc7;
+  --ink-soft:#2a2a2a;
   /* Ruoli separati (in chiaro coincidono con --k/--w/--led; in scuro no):
      --ink = superfici scure fisse (banner, chip, toast), --on-ink = testo su di esse,
-     --led-text = salvia usato come colore del testo (i fondi restano --led) */
-  --ink:#1d1d1a;
-  --on-ink:#f6f3ee;
-  --led-text:var(--led);
+     --led-text = oro scuro usato come colore del testo (i fondi restano --led) */
+  --ink:#0b0b0b;
+  --on-ink:#ffffff;
+  --led-text:#735608;     /* oro scuro per il testo in evidenza (≥5:1 anche sulla tinta oro) */
   --danger:#c0392b;       /* azioni distruttive / errori (5.4:1 su bianco) */
   --dg1:var(--led2);      /* il banner Digital usa la palette brand, niente taupe */
   --dg2:var(--led);
@@ -40,7 +43,7 @@
   --font-body:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --badge-r:6px;
-  --ring:0 0 0 3px rgba(95,103,68,.22);
+  --ring:0 0 0 3px rgba(201,162,39,.35);
 }
 body{background:var(--w);font-family:var(--font-body);}
 /* Titoli e numeri grandi: un filo più stretti, l'Archivo semi-espanso è già largo */
@@ -55,18 +58,21 @@ body{background:var(--w);font-family:var(--font-body);}
 /* ── 1b. DARK MODE (Impostazioni → Aspetto; html[data-theme="dark"]) ── */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --w:#141412;            /* pagina */
-  --card:#1d1c19;         /* card e pannelli */
-  --k:#efece5;            /* testo principale */
-  --ink:#0c0c0b;          /* superfici scure: restano scure */
-  --on-ink:#f6f3ee;
-  --mid:#c4c1b7; --dim:#a7a49a; --ink-soft:#dcd9cf;
-  --border:#2d2c28; --border-2:#3e3c36;
-  --accent-soft:#252a1d;
-  --led-text:#b5bd8f;     /* salvia leggibile su fondo scuro (≥7:1) */
+  --w:#0a0a0a;            /* pagina */
+  --card:#151515;         /* card e pannelli */
+  --k:#f2f2f0;            /* testo principale */
+  --ink:#000000;          /* superfici scure: restano scure */
+  --on-ink:#ffffff;
+  --led:#d4af37;          /* in scuro i pulsanti diventano oro */
+  --led-hover:#e2c15a;
+  --on-led:#0b0b0b;
+  --mid:#c2c2bd; --dim:#a3a39e; --ink-soft:#dededa;
+  --border:#262626; --border-2:#3a3a3a;
+  --accent-soft:#241f12;
+  --led-text:#e2c15a;     /* oro leggibile su fondo scuro */
   --danger:#ff8a7a;
-  --drop-soft:#3a2117;
-  --ring:0 0 0 3px rgba(181,189,143,.3);
+  --drop-soft:#2b2412;
+  --ring:0 0 0 3px rgba(226,193,90,.35);
 }
 :root[data-theme="dark"] img{filter:none;}
 :focus-visible{outline:none;box-shadow:var(--ring)!important;border-radius:8px;}
@@ -85,7 +91,7 @@ h2.bb{letter-spacing:-.02em!important;}
   padding:5px 8px;white-space:nowrap;}
 .lf-badge--new{background:var(--card);color:var(--k);box-shadow:0 1px 6px rgba(0,0,0,.08);}
 .lf-badge--new::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--led);}
-.lf-badge--drop{background:var(--drop);color:#fff;}
+.lf-badge--drop{background:var(--drop);color:var(--on-drop);}
 .lf-badge--soldout{background:var(--ink);color:#fff;}
 .lf-badge--style{background:var(--accent-soft);color:var(--led-text);}
 .lf-badge-pos{position:absolute;top:12px;left:12px;z-index:3;}
@@ -97,10 +103,10 @@ h2.bb{letter-spacing:-.02em!important;}
 .lf-section-title{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;
   line-height:1.02;font-size:clamp(28px,5vw,48px);}
 /* Bottone secondario su fondo scuro */
-.btn-g.btn-g--on-dark{border-color:rgba(246,243,238,.4)!important;color:var(--on-ink)!important;}
+.btn-g.btn-g--on-dark{border-color:rgba(255,255,255,.4)!important;color:var(--on-ink)!important;}
 .btn-g.btn-g--on-dark:hover{background:var(--on-ink)!important;color:var(--ink)!important;}
 .led-badge{
-  border:1px solid rgba(95,103,68,.28)!important;background:var(--accent-soft)!important;
+  border:1px solid rgba(201,162,39,.35)!important;background:var(--accent-soft)!important;
   box-shadow:none!important;border-radius:999px!important;
   font-size:10.5px!important;letter-spacing:.14em!important;font-weight:700;
   color:var(--led-text)!important;padding:6px 12px!important;}
@@ -118,9 +124,9 @@ h2.bb{letter-spacing:-.02em!important;}
   .pc-sizes{display:none;}
   .pc-sizes-compact{display:block;}
 }
-.carousel-card{border-radius:16px!important;border-color:#2a2a26!important;}
+.carousel-card{border-radius:16px!important;border-color:#262626!important;}
 /* Cuore wishlist: il cerchio resta bianco anche in dark mode, quindi icona sempre scura */
-.wish-btn{color:#1d1d1a;}
+.wish-btn{color:#0b0b0b;}
 /* Avviso "catalogo in aggiornamento" (prodotti non raggiungibili) */
 .lf-cat-down{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--k);}
 .lf-cat-down .ic{width:26px;height:26px;color:var(--led-text);}
@@ -149,7 +155,7 @@ h2.bb{letter-spacing:-.02em!important;}
 #m-pts{font-weight:800;}
 .m-badge-u{font-weight:600;opacity:.75;margin-left:-3px;}
 /* "+N" quando i punti aumentano */
-.lf-pts-plus{position:absolute;right:4px;top:calc(100% + 6px);font-size:11.5px;font-weight:800;color:#fff;
+.lf-pts-plus{position:absolute;right:4px;top:calc(100% + 6px);font-size:11.5px;font-weight:800;color:var(--on-led);
   background:var(--led);border-radius:999px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap;
   pointer-events:none;animation:lf-pts-plus 1.4s ease-out forwards;font-variant-numeric:tabular-nums;}
 @keyframes lf-pts-plus{0%{opacity:0;transform:translateY(-6px);}18%{opacity:1;transform:translateY(0);}
@@ -165,10 +171,10 @@ h2.bb{letter-spacing:-.02em!important;}
 /* Saldo LFPoints in home: numero pieno, non outline */
 #home-pts{color:var(--on-ink)!important;-webkit-text-stroke:0!important;letter-spacing:-.03em;}
 .lf-hud{margin-top:18px;max-width:340px;}
-.lf-hud-bar{height:8px;border-radius:99px;background:rgba(246,243,238,.12);overflow:hidden;}
-.lf-hud-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--led2),#d6dcb4);
+.lf-hud-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;}
+.lf-hud-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#f1d98a);
   transition:width 1s cubic-bezier(.2,.7,.2,1);}
-.lf-hud-txt{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:rgba(246,243,238,.72);}
+.lf-hud-txt{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.72);}
 .lf-hud-txt b{color:var(--on-ink);}
 /* Bottom nav: indicatore attivo a pillola */
 .bnav-btn{color:var(--dim)!important;}   /* era #7d7b72 (4.2:1) → AA */
@@ -181,7 +187,7 @@ h2.bb{letter-spacing:-.02em!important;}
   box-shadow:0 0 0 2px var(--card);line-height:18px;}
 /* Torna su: più piccolo, rotondo, non copre il "+" delle card */
 #back-top{width:40px!important;height:40px!important;border-radius:50%!important;border-left:none!important;
-  color:#fff!important;background:rgba(29,29,26,.82)!important;backdrop-filter:blur(6px);
+  color:#fff!important;background:rgba(11,11,11,.82)!important;backdrop-filter:blur(6px);
   bottom:calc(84px + env(safe-area-inset-bottom))!important;right:12px!important;font-size:16px!important;}
 @media(min-width:769px){#back-top{bottom:28px!important;right:24px!important;}} /* niente bottom nav su desktop */
 /* Toast */
