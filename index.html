@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-11-05.1';
+  window.LF_BUILD='2026-12-03.1';
   (function(){
     var last=0;
     function busy(){
@@ -231,7 +231,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <p style="font-weight:700;font-size:14px;line-height:1.2;">Installa l'app LilloFind</p>
     <p style="font-size:11px;opacity:.72;line-height:1.3;">Drop, offerte e ordini a portata di tap.</p>
   </div>
-  <button onclick="lfInstall()" style="background:var(--led);color:#fff;border:none;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Installa</button>
+  <button onclick="lfInstall()" style="background:var(--led);color:var(--on-led);border:none;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Installa</button>
   <button onclick="lfDismissInstall()" aria-label="Chiudi" style="background:none;border:none;color:var(--on-ink);font-size:20px;cursor:pointer;opacity:.55;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin:-8px -8px -8px 0;">×</button>
 </div>
 
@@ -260,7 +260,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     d.style.cssText='position:fixed;inset:0;background:rgba(20,20,17,.75);z-index:100001;display:flex;align-items:center;justify-content:center;padding:22px;';
     d.onclick=function(e){ if(e.target===d) d.remove(); };
     d.innerHTML='<div style="background:var(--card);color:var(--k);max-width:360px;width:100%;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-      +'<div style="background:#23231f;color:#f5f2ec;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;"><strong style="letter-spacing:1px;">Installa su iPhone</strong><span onclick="document.getElementById(\'lf-ios-install\').remove()" role="button" aria-label="Chiudi" style="cursor:pointer;font-size:20px;opacity:.7;margin:-12px -12px -12px 0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">×</span></div>'
+      +'<div style="background:#0b0b0b;color:#ffffff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;"><strong style="letter-spacing:1px;">Installa su iPhone</strong><span onclick="document.getElementById(\'lf-ios-install\').remove()" role="button" aria-label="Chiudi" style="cursor:pointer;font-size:20px;opacity:.7;margin:-12px -12px -12px 0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">×</span></div>'
       +'<div style="padding:20px;font-size:14px;line-height:1.7;">'
       +'<p style="margin-bottom:14px;">Aggiungi LilloFind alla schermata Home in 2 passaggi:</p>'
       +'<p style="margin-bottom:10px;">1️⃣ Tocca il pulsante <strong>Condividi</strong> <span style="display:inline-block;border:1px solid var(--border-2);border-radius:6px;padding:0 6px;">&#8613;</span> nella barra di Safari.</p>'
@@ -289,7 +289,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     d.style.cssText='position:fixed;inset:0;background:rgba(20,20,17,.78);z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0;';
     d.onclick=function(e){ if(e.target===d) lfCloseOnboard(); };
     d.innerHTML='<div style="background:var(--card);color:var(--k);width:100%;max-width:480px;border-radius:22px 22px 0 0;box-shadow:0 -12px 50px rgba(0,0,0,.35);overflow:hidden;animation:fadeup .35s ease;">'
-      +'<div style="background:radial-gradient(120% 100% at 50% 0%,#26271f,#161812);color:#f5f2ec;padding:26px 24px 20px;text-align:center;position:relative;">'
+      +'<div style="background:radial-gradient(120% 100% at 50% 0%,#1c1c1c,#0b0b0b);color:#ffffff;padding:26px 24px 20px;text-align:center;position:relative;">'
       +'<span onclick="lfCloseOnboard()" role="button" aria-label="Chiudi" style="position:absolute;top:4px;right:6px;font-size:22px;cursor:pointer;opacity:.6;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">×</span>'
       +'<p style="font-weight:800;letter-spacing:8px;font-size:16px;margin-bottom:8px;">LILLOFIND</p>'
       +'<p style="font-family:var(--font-display);font-size:26px;line-height:1.1;">Benvenuto nei drop.</p></div>'
@@ -299,7 +299,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       +'<div style="display:flex;gap:12px;align-items:center;"><span style="font-size:22px;width:28px;flex-shrink:0;display:inline-flex;justify-content:center;"><svg class=ic aria-hidden=true><use href=icons.svg#truck></use></svg></span><div><strong style="font-size:14px;">Spedizione tracciata</strong><p style="font-size:12px;color:var(--mid);">DHL, 10–15 gg lavorativi, zero rischi doganali.</p></div></div>'
       +'</div>'
       +'<div style="padding:8px 24px 26px;display:flex;flex-direction:column;gap:10px;">'
-      +'<button onclick="lfOnboardCTA()" style="background:#6f7552;color:#fff;border:none;padding:15px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;">Crea account — 50 punti gratis</button>'
+      +'<button onclick="lfOnboardCTA()" style="background:#c9a227;color:#0b0b0b;border:none;padding:15px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;">Crea account — 50 punti gratis</button>'
       +'<button onclick="lfCloseOnboard()" style="background:none;border:none;color:var(--mid);font-size:13px;cursor:pointer;">Sfoglia prima →</button>'
       +'</div></div>';
     document.body.appendChild(d);
@@ -365,7 +365,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <p style="font-size:11px;color:rgba(246,243,238,.72);line-height:1.8;margin-bottom:24px;">Iscriviti alla Drop Alert e ricevi i nuovi arrivi <strong style="color:var(--on-ink);">24h prima</strong> dell'apertura al pubblico. Più <strong style="color:var(--led-text);">10% di sconto</strong> sul primo ordine.</p>
       <div style="display:flex;gap:0;margin-bottom:12px;">
         <input id="nl-popup-mail" style="flex:1;border:1px solid #333;border-right:none;background:transparent;padding:14px 16px;font-family:var(--font-body);font-size:12px;color:var(--on-ink);outline:none;min-width:0;" placeholder="La tua email..."/>
-        <button onclick="subNLPopup()" style="background:var(--led);color:#fff;border:none;padding:14px 18px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;font-weight:bold;">Entra →</button>
+        <button onclick="subNLPopup()" style="background:var(--led);color:var(--on-led);border:none;padding:14px 18px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;font-weight:bold;">Entra →</button>
       </div>
       <p style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:1px;">Niente spam. Disiscrivi in qualsiasi momento.</p>
     </div>
@@ -390,7 +390,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <div id="m-badge" role="button" tabindex="0" style="display:none;border-radius:999px;letter-spacing:.2px;cursor:pointer;" onclick="showPg('lfpoints')">
       <span id="m-pts">0</span><span class="m-badge-u">pt</span>
     </div>
-    <button onclick="showPg('auth')" id="m-li-btn" style="background:var(--led);color:#fff;border:none;border-radius:999px;cursor:pointer;font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.3px;padding:8px 14px;">Accedi</button>
+    <button onclick="showPg('auth')" id="m-li-btn" style="background:var(--led);color:var(--on-led);border:none;border-radius:999px;cursor:pointer;font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.3px;padding:8px 14px;">Accedi</button>
     <button onclick="showPg('profile')" id="m-prof-btn" style="display:none;background:none;border:none;cursor:pointer;color:var(--k);min-width:44px;min-height:44px;display:none;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   </div>
 </header>
@@ -572,13 +572,13 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     </div>
     <div style="display:flex;gap:16px;align-items:center;justify-self:end;">
       <button id="n-profile" class="nbtn" style="display:none;" onclick="showPg('profile')" data-i18n="nav.profile">Profilo</button>
-      <div id="n-badge" style="display:none;background:var(--led);color:#fff;padding:4px 12px;font-size:10.5px;letter-spacing:2px;cursor:pointer;box-shadow:none;" onclick="showPg('lfpoints')">
+      <div id="n-badge" style="display:none;background:var(--led);color:var(--on-led);padding:4px 12px;font-size:10.5px;letter-spacing:2px;cursor:pointer;box-shadow:none;" onclick="showPg('lfpoints')">
         ⬡ <span id="n-pts">0</span>
       </div>
       <!-- Cart icon desktop -->
       <button onclick="showPg('cart')" class="nbtn" style="position:relative;padding:8px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        <span class="cart-badge" style="position:absolute;top:0;right:-4px;background:var(--led);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
+        <span class="cart-badge" style="position:absolute;top:0;right:-4px;background:var(--led);color:var(--on-led);width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
       </button>
       <button id="n-login-btn" onclick="showPg('auth')" class="btn-led" style="padding:8px 18px;font-size:10.5px;">Accedi →</button>
     </div>
@@ -829,7 +829,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
           <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#robot></use></svg> ChatGPT+</span>
           <span style="border:1px solid color-mix(in srgb,var(--led2) 48%,transparent);border-radius:999px;color:var(--led2);padding:5px 12px;font-family:var(--font-body);font-size:10.5px;letter-spacing:1px;"><svg class=ic aria-hidden=true><use href=icons.svg#palette></use></svg> Canva Pro</span>
         </div>
-        <button onclick="location.href='subscriptions.html'" style="background:var(--led);color:var(--on-ink);border:none;border-radius:999px;letter-spacing:.08em;padding:14px 32px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s;box-shadow:0 4px 20px rgba(142,121,99,.3);" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Esplora Digital Gear →</button>
+        <button onclick="location.href='subscriptions.html'" style="background:var(--led);color:var(--on-led);border:none;border-radius:999px;letter-spacing:.08em;padding:14px 32px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s;box-shadow:0 4px 20px rgba(142,121,99,.3);" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Esplora Digital Gear →</button>
       </div>
     </div>
   </section>
@@ -1109,7 +1109,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <!-- LILLOFIND CLUB -->
   <section style="padding:56px 24px;border-bottom:1px solid var(--border);background:var(--w);">
     <div style="max-width:1200px;margin:0 auto;">
-      <div style="background:linear-gradient(120deg,#6f7552 0%,#565b3f 100%);border-radius:var(--radius-lg);padding:44px 40px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;box-shadow:var(--shadow);position:relative;overflow:hidden;">
+      <div style="background:linear-gradient(120deg,#0b0b0b 0%,#2a2a2a 100%);border-radius:var(--radius-lg);padding:44px 40px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;box-shadow:var(--shadow);position:relative;overflow:hidden;">
         <div style="position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;"></div>
         <!-- Tessera membership -->
         <div style="flex-shrink:0;width:240px;height:150px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);">
@@ -1383,7 +1383,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         <!-- Digital delivery notice (shown for digital-only carts) -->
         <div id="ck-digital-notice" style="display:none;border:2px solid var(--led);padding:24px;margin-bottom:20px;background:var(--accent-soft);">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-            <span style="background:var(--led);color:var(--on-ink);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=icons.svg#envelope></use></svg></span>
+            <span style="background:var(--led);color:var(--on-led);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;"><svg class=ic aria-hidden=true><use href=icons.svg#envelope></use></svg></span>
             <p class="bb" style="font-size:22px;">Consegna Digitale</p>
           </div>
           <div style="background:var(--accent-soft);border-left:3px solid var(--led);padding:14px 18px;">
@@ -1606,7 +1606,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     #pg-lfpoints .rw.on{background:rgba(153,160,116,.07);}
     #pg-lfpoints .rw.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--led);}
     #pg-lfpoints .rw-pts{display:inline-flex;align-items:center;justify-content:center;min-width:56px;padding:6px 11px;border-radius:999px;background:rgba(35,35,31,.08);color:var(--k);font-family:var(--font-display);font-weight:700;font-size:15px;}
-    #pg-lfpoints .rw.on .rw-pts{background:var(--led);color:#fff;}
+    #pg-lfpoints .rw.on .rw-pts{background:var(--led);color:var(--on-led);}
     #pg-lfpoints .rw-lab{font-family:var(--font-display);font-weight:700;font-size:21px;color:var(--k);}
     #pg-lfpoints .rw.on .rw-lab{color:var(--led-text);}
     #pg-lfpoints .rw-type{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);border:1px solid rgba(35,35,31,.14);border-radius:999px;padding:3px 9px;justify-self:start;}
@@ -1627,7 +1627,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     #pg-lfpoints .t-gold h4{color:#e0bd6b;} #pg-lfpoints .t-gold .tico{background:rgba(224,189,107,.16);} #pg-lfpoints .t-gold ul{color:#a29c86;}
     #pg-lfpoints .t-plat{background:linear-gradient(160deg,#242420,#121210);color:#e8e6dd;border-color:var(--led);box-shadow:0 0 0 1px rgba(153,160,116,.3),0 14px 40px rgba(0,0,0,.25);}
     #pg-lfpoints .t-plat h4{color:var(--led2);} #pg-lfpoints .t-plat .tico{background:rgba(153,160,116,.20);} #pg-lfpoints .t-plat ul{color:#9a968a;}
-    #pg-lfpoints .t-plat .tribbon{position:absolute;top:12px;right:-30px;transform:rotate(45deg);background:var(--led);color:#fff;font-size:10.5px;letter-spacing:1.5px;font-weight:800;padding:3px 34px;}
+    #pg-lfpoints .t-plat .tribbon{position:absolute;top:12px;right:-30px;transform:rotate(45deg);background:var(--led);color:var(--on-led);font-size:10.5px;letter-spacing:1.5px;font-weight:800;padding:3px 34px;}
     #pg-lfpoints .lfp-cta-card{max-width:640px;margin:0 auto;border-radius:20px;padding:44px 28px;background:linear-gradient(160deg,#fff,#f1efe8);border:1.5px solid rgba(35,35,31,.1);box-shadow:0 20px 50px rgba(35,35,31,.08);}
     @media(max-width:900px){#pg-lfpoints .lfp-steps{grid-template-columns:1fr;}#pg-lfpoints .lfp-tiers{grid-template-columns:repeat(2,1fr);}}
     @media(max-width:520px){#pg-lfpoints .lfp-tiers{grid-template-columns:1fr;}}
@@ -2132,7 +2132,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <div id="pr-tracking-wrap" style="border:2px solid var(--k);overflow:hidden;">
         <div style="background:var(--ink);color:var(--on-ink);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
           <p class="bb" style="font-size:20px;letter-spacing:2px;">Stato Spedizione</p>
-          <span id="pr-track-status-badge" style="display:none;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:var(--led);color:#fff;">—</span>
+          <span id="pr-track-status-badge" style="display:none;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:var(--led);color:var(--on-led);">—</span>
         </div>
         <div id="pr-tracking-content" style="padding:24px 20px;">
           <p style="font-size:11px;color:var(--dim);letter-spacing:1px;">Nessun ordine in corso. Il tracking apparirà qui una volta spedito il tuo ordine.</p>
@@ -2517,7 +2517,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 <!-- ════════════════════════════════════════════════════════
      FOOTER
 ════════════════════════════════════════════════════════ -->
-<footer style="background:var(--ink);color:#f5f2ec;margin-top:0;overflow:hidden;position:relative;">
+<footer style="background:var(--ink);color:#ffffff;margin-top:0;overflow:hidden;position:relative;">
   <style>
     footer .flink{display:flex;align-items:center;gap:9px;color:rgba(245,242,236,.62);font-family:var(--font-body);font-size:13px;letter-spacing:.2px;font-weight:500;background:none;border:none;padding:6px 0;cursor:pointer;text-align:left;transition:color .18s,transform .18s;}
     footer .flink:hover{color:var(--led2);transform:translateX(4px);}
@@ -2657,12 +2657,12 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <button class="bnav-btn" id="bn-wish" onclick="showPg('wishlist')" style="position:relative;">
     <span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
     <span class="bnav-lbl">Wishlist</span>
-    <span id="wish-badge" style="position:absolute;top:4px;right:calc(50% - 22px);background:var(--led);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
+    <span id="wish-badge" style="position:absolute;top:4px;right:calc(50% - 22px);background:var(--led);color:var(--on-led);width:16px;height:16px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
   </button>
   <button class="bnav-btn" id="bn-cart" onclick="showPg('cart')" style="position:relative;">
     <span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
     <span class="bnav-lbl">Carrello</span>
-    <span class="cart-badge" style="position:absolute;top:4px;right:calc(50% - 22px);background:var(--led);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
+    <span class="cart-badge" style="position:absolute;top:4px;right:calc(50% - 22px);background:var(--led);color:var(--on-led);width:16px;height:16px;border-radius:50%;font-size:10.5px;font-weight:bold;display:none;align-items:center;justify-content:center;"></span>
   </button>
   <button class="bnav-btn" id="bn-profile" onclick="showPg('profile')">
     <span class="bnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
@@ -3590,7 +3590,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         +'<div style="display:flex;gap:2px;margin-bottom:14px;" aria-label="'+r.rating+' su 5">'+STAR.repeat(r.rating)+'</div>'
         +'<p class="rev-quote">“'+esc(r.text.slice(0,240))+'”</p>'
         +'<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:14px;">'
-          +'<div style="width:34px;height:34px;background:var(--led);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">'+esc(name.charAt(0).toUpperCase())+'</div>'
+          +'<div style="width:34px;height:34px;background:var(--led);color:var(--on-led);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">'+esc(name.charAt(0).toUpperCase())+'</div>'
           +'<div style="min-width:0;"><p style="font-size:12px;font-weight:700;">'+esc(name)+'</p>'+(p?'<p style="font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(cleanTitle(p.name,34))+'</p>':'')+'</div>'
         +'</div></div>';
     };
@@ -3861,7 +3861,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;">
             ${p.soldOut===true
               ? `<button style="flex:1;background:var(--ink);color:#fff;border:none;padding:14px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;" data-act="notify" data-pid="${lfEsc(p.id)}"><svg class=ic aria-hidden=true><use href=icons.svg#bell></use></svg> Avvisami quando disponibile</button>`
-              : `<button style="flex:1;background:var(--led);color:#fff;border:none;padding:14px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:none;" data-act="buy" data-pid="${lfEsc(p.id)}" data-price="${Number(p.price)||0}">${(window.LF_LANG==='en')?'Add to Cart →':'Aggiungi al Carrello →'}</button>`}
+              : `<button style="flex:1;background:var(--led);color:var(--on-led);border:none;padding:14px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:none;" data-act="buy" data-pid="${lfEsc(p.id)}" data-price="${Number(p.price)||0}">${(window.LF_LANG==='en')?'Add to Cart →':'Aggiungi al Carrello →'}</button>`}
             <button id="prod-wish-btn" style="border:1.5px solid var(--k);background:none;padding:12px 16px;cursor:pointer;font-family:var(--font-body);font-size:18px;border-radius:0;" data-act="wish" data-pid="${lfEsc(p.id)}">${wishIcon(inWish)}</button>
             <button style="border:1.5px solid var(--k);background:none;padding:12px 16px;cursor:pointer;border-radius:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--k);" data-act="share" data-name="${lfEsc(p.name||'')}" data-price="${Number(p.price)||0}" data-pid="${lfEsc(p.id)}" title="Condividi questo prodotto">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -3902,7 +3902,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 
   // ── Recensioni prodotto ────────────────────────────────
   let _reviewRating=0;
-  function starsHTML(n,size){ let s=''; for(let i=1;i<=5;i++){ s+=`<span style="color:${i<=n?'#e8b84b':'#d8d2c5'};font-size:${size||14}px;">★</span>`; } return s; }
+  function starsHTML(n,size){ let s=''; for(let i=1;i<=5;i++){ s+=`<span style="color:${i<=n?'#c9a227':'#d8d2c5'};font-size:${size||14}px;">★</span>`; } return s; }
   window.loadProductReviews=async function(pid){
     const fb=window.__fb;
     const box=document.getElementById('prod-reviews');
@@ -3965,7 +3965,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   };
   window.setReviewRating=function(n){
     _reviewRating=n;
-    document.querySelectorAll('#rev-stars [data-star]').forEach(s=>{ s.style.color=(+s.dataset.star<=n)?'#e8b84b':'#d8d2c5'; });
+    document.querySelectorAll('#rev-stars [data-star]').forEach(s=>{ s.style.color=(+s.dataset.star<=n)?'#c9a227':'#d8d2c5'; });
   };
   window.submitReview=async function(pid){
     const fb=window.__fb;
@@ -4115,7 +4115,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
           <p style="font-size:13px;font-weight:700;color:var(--k);">Non trovi la tua squadra?</p>
           <p style="font-size:11px;color:var(--mid);">Richiedila: squadra, anno, divisa, categoria e personalizzazione — la troviamo noi.</p>
         </div>
-        <span class="bb" style="font-size:11px;letter-spacing:1px;background:var(--led);color:#fff;padding:8px 14px;border-radius:999px;white-space:nowrap;">RICHIEDI →</span>
+        <span class="bb" style="font-size:11px;letter-spacing:1px;background:var(--led);color:var(--on-led);padding:8px 14px;border-radius:999px;white-space:nowrap;">RICHIEDI →</span>
       </div>`;
     bar.innerHTML=`<p style="font-size:10.5px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;">${emoji} Squadre</p>${chipsHtml}${reqBanner}`;
     bar.style.display='block';
@@ -5118,7 +5118,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <p style="font-family:var(--font-display);font-size:26px;letter-spacing:3px;color:var(--led-text);margin-bottom:10px;">PAGAMENTO RICEVUTO</p>
       <p style="font-size:12.5px;color:rgba(246,243,238,.8);line-height:1.6;margin-bottom:14px;">Il pagamento è andato a buon fine. Stiamo registrando l'ordine: ti arriva l'email di conferma e lo trovi nel profilo entro pochi minuti.</p>
       <p style="font-size:11px;color:rgba(246,243,238,.6);margin-bottom:18px;">Codice pagamento: <span style="font-family:var(--font-mono);">${lfEsc(piId)}</span></p>
-      <button type="button" data-chiudi style="background:var(--led);color:#fff;border:none;cursor:pointer;font-family:var(--font-display);font-size:15px;letter-spacing:3px;padding:13px 28px;width:100%;">OK</button></div>`;
+      <button type="button" data-chiudi style="background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:var(--font-display);font-size:15px;letter-spacing:3px;padding:13px 28px;width:100%;">OK</button></div>`;
     el.onclick=(e)=>{ if(e.target.closest('[data-chiudi]')){ el.style.display='none'; showPg('shop'); } };
     el.style.display='flex';
   }
@@ -5243,7 +5243,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
               <p style="font-family:var(--font-mono);font-size:14px;color:var(--led-text);margin-top:4px;letter-spacing:1px;">${orderId}</p>
             </div>
             <p style="font-size:10.5px;color:#555;margin-bottom:20px;">I tuoi <strong style="color:var(--led-text);">+${Math.floor(subtotal)} LFPOINTS</strong> verranno accreditati alla conferma del pagamento.</p>
-            <button onclick="document.getElementById('order-confirm-overlay').style.display='none';showPg('shop');" style="background:var(--led);color:#fff;border:none;cursor:pointer;font-family:var(--font-display);font-size:16px;letter-spacing:3px;padding:14px 32px;width:100%;">HO CAPITO — VAI ALLO SHOP</button>
+            <button onclick="document.getElementById('order-confirm-overlay').style.display='none';showPg('shop');" style="background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:var(--font-display);font-size:16px;letter-spacing:3px;padding:14px 32px;width:100%;">HO CAPITO — VAI ALLO SHOP</button>
           </div>`;
         confirmEl.style.display='flex';
       } else {
@@ -5260,13 +5260,13 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       const causale=orderId+(tel?' '+tel:'');
       const riga=(lbl,val)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding:9px 0;">
           <span style="font-size:11px;color:rgba(246,243,238,.6);">${lbl}</span>
-          <span style="display:flex;align-items:center;gap:8px;"><strong style="font-family:var(--font-mono);font-size:13px;color:#f6f3ee;">${lfEsc(val)}</strong>
+          <span style="display:flex;align-items:center;gap:8px;"><strong style="font-family:var(--font-mono);font-size:13px;color:#ffffff;">${lfEsc(val)}</strong>
           <button type="button" data-copia="${lfEsc(val)}" style="background:none;border:1px solid var(--led);color:var(--led-text);border-radius:999px;font-size:10.5px;padding:4px 10px;cursor:pointer;">Copia</button></span></div>`;
       if(confirmEl){
         confirmEl.innerHTML=`
           <div style="background:#0a0a0a;border:2px solid var(--led);padding:30px 24px;max-width:480px;width:90%;text-align:center;">
             <p style="font-family:var(--font-display);font-size:28px;letter-spacing:3px;color:var(--led-text);margin-bottom:6px;">ORDINE REGISTRATO</p>
-            <p style="font-size:12px;color:rgba(246,243,238,.72);margin-bottom:18px;">Numero ordine: <strong style="font-family:var(--font-mono);color:#f6f3ee;">${lfEsc(orderId)}</strong></p>
+            <p style="font-size:12px;color:rgba(255,255,255,.72);margin-bottom:18px;">Numero ordine: <strong style="font-family:var(--font-mono);color:#ffffff;">${lfEsc(orderId)}</strong></p>
             <div style="text-align:left;background:#111;border:1px solid rgba(255,255,255,.1);padding:6px 16px;margin-bottom:16px;">
               ${riga('Importo','€'+total.toFixed(2))}
               ${riga('Intestatario','ALEX CONTI')}
@@ -5275,7 +5275,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
               ${riga('Causale',causale)}
             </div>
             <p style="font-size:11px;color:rgba(246,243,238,.72);line-height:1.6;margin-bottom:18px;">Usa <strong style="color:var(--led-text);">esattamente questa causale</strong>: così riconosciamo il tuo pagamento. L'ordine parte entro 24h dalla ricezione del bonifico.</p>
-            <button type="button" data-chiudi-conferma style="background:var(--led);color:#fff;border:none;cursor:pointer;font-family:var(--font-display);font-size:16px;letter-spacing:3px;padding:14px 32px;width:100%;">HO CAPITO — VAI ALLO SHOP</button>
+            <button type="button" data-chiudi-conferma style="background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:var(--font-display);font-size:16px;letter-spacing:3px;padding:14px 32px;width:100%;">HO CAPITO — VAI ALLO SHOP</button>
           </div>`;
         confirmEl.onclick=(e)=>{
           const c=e.target.closest('[data-copia]');
@@ -6414,7 +6414,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       </div>
       <div style="margin-bottom:20px;">${stepsHTML}</div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;">
-        <button id="pr-track-refresh" onclick="refreshTrackingLive()" style="display:inline-flex;align-items:center;gap:8px;background:var(--led);color:#fff;border:none;padding:12px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">
+        <button id="pr-track-refresh" onclick="refreshTrackingLive()" style="display:inline-flex;align-items:center;gap:8px;background:var(--led);color:var(--on-led);border:none;padding:12px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">
           <svg class=ic aria-hidden=true><use href=icons.svg#arrows-clockwise></use></svg> Aggiorna ora
         </button>
         <a href="${track17Url}" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--on-ink);padding:12px 20px;font-family:var(--font-body);font-size:11px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">
@@ -6783,7 +6783,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
             <input id="lf-ref-link" value="${link}" readonly style="flex:1;min-width:0;border:1.5px solid var(--border-2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--k);"/>
             <button onclick="lfCopyRef()" class="bb" style="background:var(--ink);color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:12px;cursor:pointer;">Copia</button>
           </div>
-          <button onclick="lfShareRef('${link}')" style="width:100%;background:var(--led);color:#fff;border:none;padding:12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;">Condividi il link →</button>
+          <button onclick="lfShareRef('${link}')" style="width:100%;background:var(--led);color:var(--on-led);border:none;padding:12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;">Condividi il link →</button>
         </div>
       </div></div>`;
     document.getElementById('lf-ref')?.remove();
@@ -6939,7 +6939,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     list.innerHTML=addrs.map(a=>`
       <div style="border:1.5px solid ${a.isDefault?'var(--led)':'var(--border)'};padding:18px 20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;${a.isDefault?'background:color-mix(in srgb,var(--led2) 6%,transparent);':''}">
         <div>
-          ${a.isDefault?'<span style="font-size:10.5px;letter-spacing:2px;background:var(--led);color:#fff;padding:2px 8px;margin-bottom:8px;display:inline-block;">PREDEFINITO</span><br/>':''}
+          ${a.isDefault?'<span style="font-size:10.5px;letter-spacing:2px;background:var(--led);color:var(--on-led);padding:2px 8px;margin-bottom:8px;display:inline-block;">PREDEFINITO</span><br/>':''}
           <p style="font-size:13px;font-weight:500;margin-bottom:4px;">${a.name}</p>
           <p style="font-size:11px;color:var(--mid);">${a.street}<br/>${a.zip} ${a.city}${a.province?' ('+a.province+')':''} — ${a.country}</p>
           ${a.phone?`<p style="font-size:11px;color:var(--dim);margin-top:4px;"><svg class=ic aria-hidden=true><use href=icons.svg#phone></use></svg> ${a.phone}</p>`:''}
@@ -7768,7 +7768,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <span style="font-family:var(--font-mono);font-size:32px;color:var(--led-text);font-weight:700;letter-spacing:6px;">2809</span>
     </div>
     <p style="font-size:11px;color:#555;margin-bottom:20px;">Questo banner si chiude automaticamente in <span id="vault-banner-cd" style="color:var(--led-text);font-weight:700;">5</span>s</p>
-    <button onclick="closeVaultBanner();window.location.href='vault.html'" style="background:var(--led);color:#fff;border:none;cursor:pointer;font-family:var(--font-display);font-size:15px;letter-spacing:3px;padding:12px 32px;width:100%;">ACCEDI AL VAULT</button>
+    <button onclick="closeVaultBanner();window.location.href='vault.html'" style="background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:var(--font-display);font-size:15px;letter-spacing:3px;padding:12px 32px;width:100%;">ACCEDI AL VAULT</button>
   </div>
 </div>
 

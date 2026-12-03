@@ -81,11 +81,11 @@ button{touch-action:manipulation;}
   cursor:pointer;transition:all .15s;text-align:left;position:relative;border-radius:11px;
 }
 .anav-btn:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.85);}
-.anav-btn.active{background:rgba(200,255,0,.10);color:var(--led);box-shadow:inset 0 0 0 1px rgba(200,255,0,.25);}
+.anav-btn.active{background:rgba(201,162,39,.10);color:var(--led);box-shadow:inset 0 0 0 1px rgba(201,162,39,.25);}
 .anav-btn.active .anav-icon{filter:none;}
 .anav-icon{font-size:18px;width:20px;text-align:center;flex-shrink:0;}
 .anav-badge{
-  margin-left:auto;background:var(--led);color:#000;
+  margin-left:auto;background:var(--led);color:var(--on-led);
   font-size:9px;font-weight:700;min-width:18px;height:18px;
   border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;
 }
@@ -113,7 +113,7 @@ button{touch-action:manipulation;}
 /* Page header */
 .apg-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.07);}
 .apg-title{font-size:44px;color:#fff;position:relative;padding-left:18px;}
-.apg-title::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:6px;border-radius:999px;background:linear-gradient(180deg,var(--led2,#99a074),var(--led));}
+.apg-title::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:6px;border-radius:999px;background:linear-gradient(180deg,var(--led2,#e2c15a),var(--led));}
 
 /* Admin cards */
 .admin-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;margin-bottom:22px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
@@ -122,7 +122,7 @@ button{touch-action:manipulation;}
 .astat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-bottom:32px;}
 .astat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px 22px;transition:border-color .15s,transform .18s,box-shadow .18s;}
 .astat-card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.24);}
-.astat-icon{font-size:26px;margin-bottom:14px;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:rgba(200,255,0,.09);}
+.astat-icon{font-size:26px;margin-bottom:14px;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:rgba(201,162,39,.09);}
 .astat-val{font-family:'Bricolage Grotesque',sans-serif;font-size:42px;line-height:1;color:#fff;margin-bottom:6px;}
 .astat-val.green{color:var(--led);}
 .astat-val.yellow{color:#f0c030;}
@@ -137,7 +137,7 @@ button{touch-action:manipulation;}
 .admin-order-card:hover{border-color:rgba(255,255,255,.25);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.2);}
 .admin-order-card.pending{border-left:3px solid var(--led);}
 .admin-order-card.confirmed{border-left:3px solid #2ecc71;opacity:.7;}
-#admin-orders-count{display:inline-flex;align-items:center;justify-content:center;background:var(--led);color:#000;min-width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:bold;padding:0 4px;margin-left:6px;}
+#admin-orders-count{display:inline-flex;align-items:center;justify-content:center;background:var(--led);color:var(--on-led);min-width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:bold;padding:0 4px;margin-left:6px;}
 
 /* Users table */
 #users-table{font-size:14px;}
@@ -145,7 +145,7 @@ button{touch-action:manipulation;}
 #users-table td{padding:14px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;font-size:14px;}
 #users-table tr:hover td{background:rgba(255,255,255,.03);}
 .user-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;font-size:11px;letter-spacing:.5px;font-weight:600;}
-.user-badge.vip{background:rgba(200,255,0,.1);color:var(--led);border:1px solid rgba(200,255,0,.3);}
+.user-badge.vip{background:rgba(201,162,39,.1);color:var(--led);border:1px solid rgba(201,162,39,.3);}
 .user-badge.new{background:rgba(100,180,255,.1);color:#64b4ff;border:1px solid rgba(100,180,255,.3);}
 
 /* Edit sz */
@@ -348,7 +348,7 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
     <input id="guard-email" type="email" placeholder="Email admin" autocomplete="email" style="width:100%;padding:12px 14px;border:1.5px solid #333;background:#111;color:#fff;font-family:'Manrope',sans-serif;font-size:13px;outline:none;"/>
     <input id="guard-pass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:12px 14px;border:1.5px solid #333;background:#111;color:#fff;font-family:'Manrope',sans-serif;font-size:13px;outline:none;"/>
     <p id="guard-err" style="display:none;color:#ff4444;font-size:10px;letter-spacing:1px;text-align:center;"></p>
-    <button onclick="adminLogin()" style="width:100%;padding:13px;background:var(--led);color:#fff;border:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Accedi →</button>
+    <button onclick="adminLogin()" style="width:100%;padding:13px;background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Accedi →</button>
     <button onclick="adminResetPassword()" style="background:none;border:none;color:var(--led2);font-size:12px;font-weight:600;cursor:pointer;margin-top:2px;">Password dimenticata?</button>
     <div style="display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 2px;">
       <div style="flex:1;height:1px;background:#333;"></div>
@@ -368,7 +368,7 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
     <small id="guard-denied-msg" style="color:#888;letter-spacing:1px;">Il tuo account non ha i permessi admin.</small>
     <!-- Email admin giusta ma non verificata: la verifica si fa da qui -->
     <div id="guard-verify" style="display:none;flex-direction:column;gap:8px;max-width:300px;">
-      <button id="guard-verify-send" onclick="adminSendVerify()" style="padding:11px 14px;background:var(--led);color:#000;border:none;cursor:pointer;font-size:12px;font-weight:700;">📧 Invia email di verifica</button>
+      <button id="guard-verify-send" onclick="adminSendVerify()" style="padding:11px 14px;background:var(--led);color:var(--on-led);border:none;cursor:pointer;font-size:12px;font-weight:700;">📧 Invia email di verifica</button>
       <button onclick="adminRecheck()" style="padding:10px 14px;background:transparent;color:#ddd;border:1px solid #444;cursor:pointer;font-size:11px;">Ho cliccato il link, riprova</button>
       <small style="color:#888;line-height:1.6;">Oppure entra con «Accedi con Google» usando la stessa email: Google la considera già verificata.</small>
     </div>
@@ -589,7 +589,7 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
     <div class="apg hidden" id="apg-prodotti">
       <div class="apg-hdr">
         <h1 class="apg-title bb">Prodotti</h1>
-        <a href="importer.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:rgba(200,255,0,.08);border:1px solid var(--led);padding:9px 16px;text-decoration:none;font-family:'Manrope',sans-serif;font-size:10px;letter-spacing:1px;color:var(--led);">🚀 Bulk Import →</a>
+        <a href="importer.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,.08);border:1px solid var(--led);padding:9px 16px;text-decoration:none;font-family:'Manrope',sans-serif;font-size:10px;letter-spacing:1px;color:var(--led);">🚀 Bulk Import →</a>
       </div>
 
       <!-- Foto rotte: album Yupoo eliminati -->
@@ -1105,7 +1105,7 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
     <div class="apg hidden" id="apg-stream">
       <div class="apg-hdr">
         <h1 class="apg-title bb">🎬 Catalogo Stream</h1>
-        <a href="stream.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:rgba(200,255,0,.08);border:1px solid var(--led);padding:9px 16px;text-decoration:none;font-family:'Manrope',sans-serif;font-size:10px;letter-spacing:1px;color:var(--led);">Apri il catalogo →</a>
+        <a href="stream.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,.08);border:1px solid var(--led);padding:9px 16px;text-decoration:none;font-family:'Manrope',sans-serif;font-size:10px;letter-spacing:1px;color:var(--led);">Apri il catalogo →</a>
       </div>
 
       <!-- Editor titolo -->
@@ -1749,7 +1749,7 @@ waitFB(()=>{
     }catch(e){ console.error('loadTrackingBoard',e&&e.code); list.innerHTML='<p style="font-size:12px;color:#e88;">Errore nel caricamento ('+escH((e&&e.code)||'')+').</p>'; }
   };
   function trbRowHTML(r,i){
-    const savedBadge=r.status?('<span style="font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(200,255,0,.10);color:var(--led);border:1px solid rgba(200,255,0,.25);white-space:nowrap;">'+escH(TRB_STATUS[r.status]||r.status)+'</span>'):'<span style="font-size:10px;color:var(--dim);">— nessuno stato</span>';
+    const savedBadge=r.status?('<span style="font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(201,162,39,.10);color:var(--led);border:1px solid rgba(201,162,39,.25);white-space:nowrap;">'+escH(TRB_STATUS[r.status]||r.status)+'</span>'):'<span style="font-size:10px;color:var(--dim);">— nessuno stato</span>';
     return '<div class="trb-row" data-i="'+i+'" style="border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02);">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">'
         +'<div style="min-width:0;">'
@@ -1953,9 +1953,9 @@ waitFB(()=>{
     eimi:{name:'iShares Core MSCI EM IMI (Acc)',tk:'EIMI',isin:'IE00BKM4GZ66',d:'Mercati emergenti — piccolo tilt extra di crescita (più rischio/volatilità).'},
   };
   function invAllocFor(risk){
-    if(risk==='prudente') return [{e:INV_ETF.vwce,p:60,c:'#6f7552'},{e:INV_ETF.aggh,p:40,c:'#8E7963'}];
-    if(risk==='dinamico') return [{e:INV_ETF.vwce,p:90,c:'#6f7552'},{e:INV_ETF.eimi,p:10,c:'#99a074'}];
-    return [{e:INV_ETF.vwce,p:80,c:'#6f7552'},{e:INV_ETF.aggh,p:20,c:'#8E7963'}];
+    if(risk==='prudente') return [{e:INV_ETF.vwce,p:60,c:'#0b0b0b'},{e:INV_ETF.aggh,p:40,c:'#c9a227'}];
+    if(risk==='dinamico') return [{e:INV_ETF.vwce,p:90,c:'#0b0b0b'},{e:INV_ETF.eimi,p:10,c:'#e2c15a'}];
+    return [{e:INV_ETF.vwce,p:80,c:'#0b0b0b'},{e:INV_ETF.aggh,p:20,c:'#c9a227'}];
   }
   window.invCopy=function(t){ try{ navigator.clipboard.writeText(t); if(typeof showToast==='function') showToast('Copiato: '+t); }catch(_){ if(typeof showToast==='function') showToast(t); } };
   // ── Ribilanciamento ──────────────────────────────────────────────────────
@@ -2044,7 +2044,7 @@ waitFB(()=>{
       card(freq==='weekly'?'Ogni settimana':'Ogni mese', invEUR(per), pctTxt, 'var(--led)')
       +card('Al mese', invEUR(monthly), invEUR(annual)+' / anno')
       +card('Totale versato in '+years+' anni', invEUR(invested), '')
-      +card('Valore proiettato', invEUR(fv), '≈ +'+invEUR(gain)+' di guadagno stimato', 'var(--led2,#99a074)');
+      +card('Valore proiettato', invEUR(fv), '≈ +'+invEUR(gain)+' di guadagno stimato', 'var(--led2,#e2c15a)');
     // Allocazione + suddivisione del versamento tra ETF concreti (XTB)
     const alloc=invAllocFor(_invState.risk||'bilanciato');
     const freqW=(freq==='weekly');
@@ -2052,7 +2052,7 @@ waitFB(()=>{
     if(ael){
       const bar='<div style="display:flex;height:16px;border-radius:999px;overflow:hidden;margin-bottom:16px;">'
         +alloc.map(a=>'<div style="width:'+a.p+'%;background:'+a.c+';"></div>').join('')+'</div>';
-      const action='<div style="background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.28);border-radius:12px;padding:14px 16px;margin-bottom:18px;">'
+      const action='<div style="background:rgba(201,162,39,.06);border:1px solid rgba(201,162,39,.28);border-radius:12px;padding:14px 16px;margin-bottom:18px;">'
         +'<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--led);margin-bottom:8px;">🎯 La tua mossa · ogni '+(freqW?'settimana':'mese')+'</div>'
         +'<div style="font-size:14px;line-height:1.5;">Versa <b>'+invEUR(per)+'</b> e comprali così su XTB:</div>'
         +'<div style="margin-top:8px;">'+alloc.map(a=>'<span style="display:inline-block;margin:4px 8px 0 0;padding:5px 12px;border-radius:999px;background:'+a.c+';color:#0d0d0d;font-size:13px;font-weight:700;">'+invEUR(per*a.p/100)+' → '+a.e.tk+'</span>').join('')+'</div></div>';
@@ -3126,7 +3126,7 @@ waitFB(()=>{
         const exp=o.status==='expired'||o.status==='cancelled';
         const up=isUnpaidOrder(o);
         const ts=o.createdAt?.seconds?new Date(o.createdAt.seconds*1000).toLocaleDateString('it-IT'):'—';
-        const dbStyle=exp?'background:rgba(230,57,70,.15);color:#ff8a8a;':up?'background:#e63946;color:#fff;':o.status==='pending'?'background:var(--led);color:#000;':'background:rgba(46,204,113,.15);color:#2ecc71;';
+        const dbStyle=exp?'background:rgba(230,57,70,.15);color:#ff8a8a;':up?'background:#e63946;color:#fff;':o.status==='pending'?'background:var(--led);color:var(--on-led);':'background:rgba(46,204,113,.15);color:#2ecc71;';
         const dbLbl=exp?(o.status==='cancelled'?'ANNULLATO':'SCADUTO'):up?'NON PAGATO':o.status==='pending'?'IN ATTESA':'CONFERMATO';
         return `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid rgba(255,255,255,.07);gap:12px;flex-wrap:wrap;${exp?'opacity:.6;':''}">
           <div><p style="font-size:15px;font-weight:600;">${escH(o.name||'—')}</p><p style="font-size:12px;color:var(--dim);">${escH(o.email||'—')} · ${ts}</p></div>
@@ -3443,9 +3443,9 @@ waitFB(()=>{
         body{font-family:'Helvetica Neue',Arial,sans-serif;color:#23231f;background:#fff;padding:40px;max-width:720px;margin:0 auto;}
         .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #23231f;padding-bottom:18px;margin-bottom:22px;}
         .brand{font-size:26px;font-weight:800;letter-spacing:2px;}
-        .brand span{color:#6f7552;}
+        .brand span{color:#8a6a10;}
         .doc{text-align:right;font-size:12px;color:#6b6b63;line-height:1.6;}
-        h2{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#6f7552;margin:22px 0 8px;}
+        h2{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#8a6a10;margin:22px 0 8px;}
         .grid{display:flex;gap:40px;flex-wrap:wrap;font-size:14px;line-height:1.7;}
         table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;}
         th{text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6b6b63;border-bottom:2px solid #e7e2d8;padding:8px 6px;}
@@ -3506,7 +3506,7 @@ waitFB(()=>{
       +'<textarea id="qc-urls" placeholder="https://... (una per riga)" style="width:100%;min-height:80px;background:#0a0a0a;border:1px solid #333;color:#fff;border-radius:8px;padding:10px;font-size:12px;">'+existing.join('\n')+'</textarea>'
       +'<div style="margin:10px 0;"><input type="file" id="qc-files" accept="image/*" multiple style="font-size:12px;color:#aaa;"/></div>'
       +'<div id="qc-preview" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>'
-      +'<button id="qc-save" style="width:100%;background:var(--led);color:#fff;border:none;padding:12px;border-radius:999px;font-weight:700;cursor:pointer;">Salva foto QC</button>'
+      +'<button id="qc-save" style="width:100%;background:var(--led);color:var(--on-led);border:none;padding:12px;border-radius:999px;font-weight:700;cursor:pointer;">Salva foto QC</button>'
       +'</div></div>';
     document.body.appendChild(box);
     const uploaded=[], pending=[];
@@ -3565,7 +3565,7 @@ waitFB(()=>{
       +'<div style="padding:18px 20px;">'
       +'<p style="font-size:12px;color:#aaa;margin-bottom:12px;">Inserisci le credenziali per ogni abbonamento. Il cliente le vedrà nel suo profilo con data inizio/fine e tempo rimanente.</p>'
       + blocks
-      +'<button id="cred-save" style="width:100%;background:var(--led);color:#fff;border:none;padding:12px;border-radius:999px;font-weight:700;cursor:pointer;">Salva e invia al cliente</button>'
+      +'<button id="cred-save" style="width:100%;background:var(--led);color:var(--on-led);border:none;padding:12px;border-radius:999px;font-weight:700;cursor:pointer;">Salva e invia al cliente</button>'
       +'</div></div>';
     document.body.appendChild(box);
     document.getElementById('cred-save').onclick=function(){ window.saveCredentials(docId, digital); };
@@ -4152,7 +4152,7 @@ waitFB(()=>{
       const eff = r.overrideGender || r.inferredGender;
       const changed = r.overrideGender && r.overrideGender !== r.inferredGender;
       const wasSet = r.currentGender ? `<span style="font-size:9px;color:#888;margin-left:4px;">(era: ${r.currentGender})</span>` : '';
-      return `<tr style="border-bottom:1px solid var(--k2);${changed?'background:rgba(200,255,0,.04)':''}">
+      return `<tr style="border-bottom:1px solid var(--k2);${changed?'background:rgba(201,162,39,.04)':''}">
         <td style="padding:7px 6px;"><input type="checkbox" class="gc-row-chk" data-id="${r.id}" checked/></td>
         <td style="padding:7px 6px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.name}">
           <strong style="font-size:11px;">${r.name}</strong>
@@ -4357,7 +4357,7 @@ waitFB(()=>{
           ? `<span style="color:#ff9a9a;">vuota</span> → <strong style="color:var(--led);">${escH(r.infCategory)}</strong>`
           : `<span style="color:#ff9a9a;">vuota (?)</span>`;
       const descCell=r.emptyDesc?`<span style="color:#ff9a9a;">vuota → genera</span>`:`<span style="color:#2ecc71;">ok</span>`;
-      return `<tr style="border-bottom:1px solid rgba(255,255,255,.06);${needsFix?'background:rgba(200,255,0,.03);':''}">
+      return `<tr style="border-bottom:1px solid rgba(255,255,255,.06);${needsFix?'background:rgba(201,162,39,.03);':''}">
         <td style="padding:7px 6px;"><input type="checkbox" class="qc-row-chk" data-id="${r.id}" ${needsFix?'checked':''}/></td>
         <td style="padding:7px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escH(r.name)}">
           <strong style="font-size:11px;">${escH(r.name||'—')}</strong>
@@ -4780,7 +4780,7 @@ waitFB(()=>{
     window._peopleWaEach={};
     let grpTotE=0, nPeople=0;
     order.forEach(k=>{ const g=groups[k]; const t$=g.price+g.ship-g.disc, tE=t$*fx;
-      html+='<div style="border:1px solid '+(g.un?'#333':'rgba(200,255,0,.28)')+';border-radius:9px;padding:11px 13px;background:'+(g.un?'transparent':'rgba(200,255,0,.04)')+';">'
+      html+='<div style="border:1px solid '+(g.un?'#333':'rgba(201,162,39,.28)')+';border-radius:9px;padding:11px 13px;background:'+(g.un?'transparent':'rgba(201,162,39,.04)')+';">'
         +'<div style="font-weight:700;font-size:13px;color:'+(g.un?'#888':'#fff')+';">'+escH(g.name)+' <span style="font-size:10px;color:#888;font-weight:400;">· '+g.n+' art.</span></div>'
         +'<div style="font-size:11px;color:#aaa;margin-top:4px;">merce $'+g.price.toFixed(2)+' + sped $'+g.ship.toFixed(2)+(g.disc?(' − '+(ref$?'sconto/rimborso':'sconto')+' $'+g.disc.toFixed(2)):'')+'</div>'
         +'<div style="font-family:\'Bricolage Grotesque\',sans-serif;font-size:22px;color:var(--led);margin-top:3px;line-height:1;">$'+t$.toFixed(2)+' <span style="font-size:13px;color:#ccc;">= €'+tE.toFixed(2)+'</span></div>'
@@ -5143,7 +5143,7 @@ waitFB(()=>{
         const lbl=b.d.getDate()+'/'+(b.d.getMonth()+1);
         return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%;">
           <span style="font-size:10px;color:${b.n?'var(--led)':'rgba(255,255,255,.25)'};font-weight:700;">${b.n||''}</span>
-          <div title="${lbl}: ${b.n} visite" style="width:100%;max-width:34px;height:${Math.max(3,h)}px;background:${b.n?'linear-gradient(180deg,var(--led),rgba(200,255,0,.35))':'rgba(255,255,255,.06)'};border-radius:4px 4px 0 0;"></div>
+          <div title="${lbl}: ${b.n} visite" style="width:100%;max-width:34px;height:${Math.max(3,h)}px;background:${b.n?'linear-gradient(180deg,var(--led),rgba(201,162,39,.35))':'rgba(255,255,255,.06)'};border-radius:4px 4px 0 0;"></div>
           <span style="font-size:8px;color:rgba(255,255,255,.35);">${lbl}</span>
         </div>`;
       }).join('');
@@ -5495,7 +5495,7 @@ waitFB(()=>{
       const nSubs=Array.isArray(u.subs)?u.subs.length:0;
       const credLabel=nSubs?('🔑 Credenziali · '+nSubs):'🔑 Credenziali';
       const credStyle=nSubs
-        ?'font-size:9px;padding:5px 10px;background:rgba(200,255,0,.14);border:1px solid rgba(200,255,0,.4);color:var(--led);cursor:pointer;font-family:\'Manrope\',sans-serif;letter-spacing:1px;white-space:nowrap;'
+        ?'font-size:9px;padding:5px 10px;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);color:var(--led);cursor:pointer;font-family:\'Manrope\',sans-serif;letter-spacing:1px;white-space:nowrap;'
         :'font-size:9px;padding:5px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);cursor:pointer;font-family:\'Manrope\',sans-serif;letter-spacing:1px;white-space:nowrap;';
       const credBtn=u.uid
         ?`<button data-email="${safeEmail}" onclick="openUserCredsFromTable(this.dataset.email)" style="${credStyle}">${credLabel}</button>`
