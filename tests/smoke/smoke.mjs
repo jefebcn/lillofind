@@ -145,7 +145,9 @@ async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
 
 const INDEX = [
   ['home', null, "document.querySelectorAll('#home-prods .pcard').length>0"],
-  ['shop', "showPg('shop')", "document.querySelectorAll('#pg-shop .pcard').length>0"],
+  // ricerca della home: suggerimenti mentre scrivi, Invio porta ai risultati dello shop
+  ['ricerca home', "(async()=>{const i=document.getElementById('home-search-in');i.value='barbour';homeSuggest(i.value);await new Promise(r=>setTimeout(r,300));})()", "document.querySelector('#home-search-drop.open [data-open-pid]')!==null"],
+  ['shop', "document.getElementById('home-search').requestSubmit()", "document.querySelector('#pg-shop.on')!==null && document.getElementById('shop-search').value==='barbour' && document.querySelectorAll('#pg-shop .pcard').length>0"],
   // la scheda deve poter scorrere (su PC un overflow:hidden nascondeva "Aggiungi al carrello")
   ['prodotto', "openProduct('p0')", "document.getElementById('prod-modal').classList.contains('open') && /auto|scroll/.test(getComputedStyle(document.querySelector('#prod-modal .modal-box')).overflowY)"],
   // i click veri (data-* + un solo listener, niente onclick con dentro i dati)
