@@ -198,7 +198,6 @@ footer{background:var(--ink);color:#fff;padding:46px 0 34px}
 .bot{display:none}
 /* pagine interne */
 .pg{padding-top:38px;padding-bottom:80px;min-height:62vh}
-@media(min-width:861px) and (max-width:1420px){.pg{padding-right:96px}}
 
 .box{background:var(--card);border-radius:var(--r);padding:26px;box-shadow:0 0 0 1px var(--line);margin-bottom:18px}
 .box h2{font-size:20px;margin-bottom:14px}
@@ -260,6 +259,41 @@ details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer
  .bot{position:fixed;inset:auto 0 0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .bot button{position:relative;height:62px;font-size:12px;color:var(--mid)}.bot .ic{display:block;margin:0 auto 3px;width:23px;height:23px}.bot .on{color:var(--ink);font-weight:700}.bot .on{box-shadow:inset 0 3px var(--gold)}.bot .bdg{right:calc(50% - 22px);top:5px}
  #toast{bottom:84px}
+}
+/* proporzioni comuni */
+p,small{text-wrap:pretty}
+.f small{font-size:12.5px}.cha small{font-size:12px}
+.sum:not(.box){margin-top:18px}.az{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.liv .gr b{display:block;line-height:1.2}.liv .gr br{display:none}.liv .gr{min-width:200px}
+.kp button{display:flex;flex-direction:column;justify-content:flex-start;line-height:1.35}.kp b{line-height:1.2;margin-bottom:3px}
+.rg .f:nth-child(6){grid-column:span 2}
+.ph:has(+.pg .acc) .w,.ph:has(+.pg .tabs) .w{padding-top:30px;padding-bottom:28px}.ph:has(+.pg .acc) h1,.ph:has(+.pg .tabs) h1{font-size:clamp(27px,3vw,38px)}
+.logo{padding:12px 0}
+@media(min-width:861px){
+ .tiles{padding-bottom:56px}.sec{padding:64px 0}
+ .tabs{gap:0}.tabs button{padding:12px 10px;font-size:14px}
+ .side{display:none}
+}
+/* la colonnina sta nel margine: non copre mai le pagine */
+@media(min-width:1280px){.side{display:flex;right:3px;padding:3px;border-radius:12px}.side button{width:36px;height:40px;font-size:18px}.side button:first-child{height:62px;font-size:0}.side button:first-child::before{content:'Come\A si fa';white-space:pre;font:700 12px/1.2 var(--d);display:block}}
+@media(min-width:1440px){.side{right:14px;padding:6px;border-radius:14px}.side button{width:50px;height:48px;font-size:20px}}
+@media(min-width:1600px){.w{max-width:1400px}.nl{padding:10px 11px;font-size:14.5px}.hsr{flex-basis:340px}.tile{min-height:214px}.tile p{max-width:54%}.tabs button{padding:12px 15px;font-size:15px}}
+@media(max-width:860px){
+ .f:has([name=citta]),.f:has([name=telefono]){grid-column:span 4}.f:has([name=provincia]){grid-column:span 2}
+ .fis .ck{flex-basis:100%}.fis .btn{flex:1 1 auto}.tiles{padding-bottom:28px}.fg button,.fg a{padding:10px 0}.app{padding:0 48px}.app a{padding:11px 0}
+ .str{font-size:12px;letter-spacing:-.01em}.fo button{width:34px;height:34px}
+ [data-rm],[data-reso],[data-az^=togliArticolo]{min-height:44px;padding:10px 0!important}
+ .az .btn{flex:1 1 auto}.ph:has(+.pg .acc) .w,.ph:has(+.pg .tabs) .w{padding-top:20px;padding-bottom:18px}
+ .sch{margin-right:-18px;scrollbar-width:none}
+}
+/* tablet: due colonne invece dell'impaginazione da telefono */
+@media(min-width:600px) and (max-width:860px){
+ .w{padding-left:24px;padding-right:24px}.chips{margin-right:-24px}.f{grid-column:span 3}.f.t{grid-column:span 2}
+ .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;overflow:visible;padding-bottom:36px}.tile{min-height:210px;padding:18px}.tile h3{font-size:18.5px}.tile h3,.tile p{max-width:100%}.tile p{font-size:13px}.tile::before{opacity:.5}
+ .srv{grid-template-columns:1fr 1fr;gap:30px 24px}.fg{grid-template-columns:repeat(3,1fr)}.kp{grid-template-columns:repeat(4,1fr)}
+ .cer{grid-template-columns:1fr auto auto auto}.cer input:first-child,.cer .btn{grid-column:auto}
+ .rg{grid-template-columns:repeat(4,1fr)}.pgr{grid-template-columns:repeat(3,1fr)}
+ .pas li{font-size:14px;gap:9px}.box{padding:22px}.fis{margin:20px -22px -22px;padding:16px 22px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -414,7 +448,7 @@ function striscia(n){return'<ol class="str">'+[['magnifying-glass','Scegli gli a
 A.magazzino=function(){var l=liberi(),t=l.length;if(!t)return striscia(0)+'<div class="box no"><span class="i3" style="--x:1;--y:1;width:130px;margin:0 auto 14px"></span><p>Quando un articolo arriva e lo abbiamo controllato, lo trovi qui con le foto.</p><button class="btn g" data-go="account/ordini">Vedi gli ordini</button></div>';
  l=trova(l,mq,'arrivato');
  var ce=striscia(1)+cerca('mcerca',mq);if(!l.length)return ce+'<div class="box no">Nessun articolo con questa ricerca.</div>';
- return ce+'<form class="box" data-f="pacco"><h2>Magazzino</h2><p style="color:var(--mid)">Guarda le foto e scegli cosa mettere nel pacco.</p>'+l.map(function(x){return'<div class="row"><input type="checkbox" name="o" value="'+x.id+'" data-g="'+x.pesoReale+'" checked aria-label="Metti nel pacco '+e(x.nome)+'" style="width:22px;height:22px;accent-color:var(--ink)"/><div class="gr"><b>'+e(x.nome)+'</b><small>'+det(x)+' · ×'+x.quantita+' · '+x.pesoReale.toLocaleString('it-IT')+' g'+(x.arrivato?' · qui da '+gg(x)+(CFG.deposito?', deposito gratuito fino al '+new Date(x.arrivato+CFG.deposito*864e5).toLocaleDateString('it-IT'):''):'')+'</small>'+qc(x)+'<button type="button" data-reso="'+x.id+'" style="color:var(--bad);font-size:13.5px;font-weight:600;padding:9px 0 0">C\'è un problema: chiedi il reso</button></div></div>'}).join('')+'<h2 style="margin-top:26px">Dove lo spediamo</h2>'+(S.addr?'<p>Con DHL tracciata a '+e(S.addr.nome)+', '+e(S.addr.via)+', '+e(S.addr.cap)+' '+e(S.addr.citta)+', '+e(paese(S.addr.paese||'IT'))+'. <button type="button" data-go="account/indirizzo" style="text-decoration:underline;font-weight:600">Cambia</button></p>':'<button type="button" class="btn o s" data-go="account/indirizzo">Aggiungi l\'indirizzo</button>')+(CFG.servizi.length?'<h2 style="margin-top:26px">Servizi in più</h2>'+CFG.servizi.map(function(x){return'<label class="lin"><input type="checkbox" name="sv" value="'+x.id+'" data-p="'+x.prezzo+'"/><span class="gr">'+e(x.nome)+'</span><b>'+(x.prezzo?m(x.prezzo):'Gratis')+'</b></label>'}).join(''):'')+'<label class="f" style="margin-top:22px">Note per il pacco<textarea name="note" maxlength="400"></textarea></label><div class="sum"><div class="tot"><span>Da pagare per la spedizione</span><span id="pc"></span></div></div><p style="color:var(--mid);font-size:14px">Il peso si verifica quando chiudiamo il pacco: se costa meno ti rendiamo la differenza, se costa di più te la chiediamo prima di spedire. Possono essere dovuti <a href="#/aiuto/dogana">IVA e dazi</a>.</p><p class="err" role="alert"></p><button class="btn g" style="margin-top:14px">Crea il pacco</button> <button class="btn o" value="prova" style="margin-top:14px">Prova pacco'+(CFG.prova?' ('+m(CFG.prova)+')':' prima di pagare')+'</button></form>'};
+ return ce+'<form class="box" data-f="pacco"><h2>Magazzino</h2><p style="color:var(--mid)">Guarda le foto e scegli cosa mettere nel pacco.</p>'+l.map(function(x){return'<div class="row"><input type="checkbox" name="o" value="'+x.id+'" data-g="'+x.pesoReale+'" checked aria-label="Metti nel pacco '+e(x.nome)+'" style="width:22px;height:22px;accent-color:var(--ink)"/><div class="gr"><b>'+e(x.nome)+'</b><small>'+det(x)+' · ×'+x.quantita+' · '+x.pesoReale.toLocaleString('it-IT')+' g'+(x.arrivato?' · qui da '+gg(x)+(CFG.deposito?', deposito gratuito fino al '+new Date(x.arrivato+CFG.deposito*864e5).toLocaleDateString('it-IT'):''):'')+'</small>'+qc(x)+'<button type="button" data-reso="'+x.id+'" style="color:var(--bad);font-size:13.5px;font-weight:600;padding:9px 0 0">C\'è un problema: chiedi il reso</button></div></div>'}).join('')+'<h2 style="margin-top:26px">Dove lo spediamo</h2>'+(S.addr?'<p>Con DHL tracciata a '+e(S.addr.nome)+', '+e(S.addr.via)+', '+e(S.addr.cap)+' '+e(S.addr.citta)+', '+e(paese(S.addr.paese||'IT'))+'. <button type="button" data-go="account/indirizzo" style="text-decoration:underline;font-weight:600">Cambia</button></p>':'<button type="button" class="btn o s" data-go="account/indirizzo">Aggiungi l\'indirizzo</button>')+(CFG.servizi.length?'<h2 style="margin-top:26px">Servizi in più</h2>'+CFG.servizi.map(function(x){return'<label class="lin"><input type="checkbox" name="sv" value="'+x.id+'" data-p="'+x.prezzo+'"/><span class="gr">'+e(x.nome)+'</span><b>'+(x.prezzo?m(x.prezzo):'Gratis')+'</b></label>'}).join(''):'')+'<label class="f" style="margin-top:22px">Note per il pacco<textarea name="note" maxlength="400"></textarea></label><div class="sum"><div class="tot"><span>Da pagare per la spedizione</span><span id="pc"></span></div></div><p style="color:var(--mid);font-size:14px">Il peso si verifica quando chiudiamo il pacco: se costa meno ti rendiamo la differenza, se costa di più te la chiediamo prima di spedire. Possono essere dovuti <a href="#/aiuto/dogana">IVA e dazi</a>.</p><p class="err" role="alert"></p><div class="az"><button class="btn g">Crea il pacco</button><button class="btn o" value="prova">Prova pacco'+(CFG.prova?' ('+m(CFG.prova)+')':' prima di pagare')+'</button></div></form>'};
 var PS={'':null,pagare:['dapagare'],differenza:['conguaglio'],lavorazione:['prova','pagato','chiuso'],viaggio:['spedito'],ricevuti:['consegnato'],annullati:['annullato']};
 A.pacchi=function(){function n(k){return R.pacchi.filter(function(x){return PS[k].indexOf(x.stato)>-1}).length}return(R.pacchi.length?schede('ps',[['','Tutti'],['pagare','Da pagare',n('pagare')],['differenza','Differenze',n('differenza')],['lavorazione','In preparazione',n('lavorazione')],['viaggio','In viaggio',n('viaggio')],['ricevuti','Ricevuti'],['annullati','Annullati']],ps):'')+pacchi(R.pacchi.filter(function(x){return!ps||PS[ps].indexOf(x.stato)>-1}),'I miei pacchi',R.pacchi.length?'Nessun pacco qui.':'Nessun pacco creato.')};
 A.prova=function(){return'<div class="box"><h2>Prova pacco</h2><p style="color:var(--mid)">Prima di pagare prepariamo il pacco e lo pesiamo davvero: così sai il costo esatto della spedizione. In Magazzino scegli gli articoli e premi «Prova pacco prima di pagare».</p></div>'+pacchi(R.pacchi.filter(function(x){return x.stato==='prova'||(x.provato&&x.stato==='dapagare')}),'Le tue prove','Nessuna prova in corso.')};
@@ -485,7 +519,7 @@ function ae(x){return x.code in AE?AE[x.code]:'Accesso non riuscito: riprova.'}
 var last;function draw(){var h=location.hash.replace(/^#\/?/,'').split('/'),p=h.shift();if(!Object.prototype.hasOwnProperty.call(P,p))p='';if(p==='cerca')h=h.map(function(x){try{return decodeURIComponent(x)}catch(_){return x}});
  document.body.classList.toggle('casa',!p);$('#v').innerHTML=P[p](h);$$('#nav [data-go],#bot [data-go]').forEach(function(x){var g=x.dataset.go,c=[p].concat(h).filter(Boolean).join('/');x.classList.toggle('on',g===c||(g===p&&p!=='account')||(g==='account'&&p==='account'&&h[0]!=='messaggi'))});
  var hv=$('.hv');if(hv&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){hv.muted=true;hv.src='assets/ag-hero.mp4';var pl=hv.play();if(pl)pl.catch(function(){})}
- $('#menu').classList.remove('on');if(last!==location.hash){scrollTo(0,0);last=location.hash}bar();calc();var am=$('.am .on');if(am)am.parentNode.scrollLeft=am.offsetLeft-am.parentNode.offsetLeft-40;var q=p==='aiuto'&&h[0]&&document.getElementById('q-'+h[0]);if(q)q.scrollIntoView({block:'center'})}
+ $('#menu').classList.remove('on');if(last!==location.hash){scrollTo(0,0);last=location.hash}bar();calc();$$('.am .on,.sch .on,.tabs .on').forEach(function(am){am.parentNode.scrollLeft=am.offsetLeft-am.parentNode.offsetLeft-40});var q=p==='aiuto'&&h[0]&&document.getElementById('q-'+h[0]);if(q)q.scrollIntoView({block:'center'})}
 function go(x){var n='#/'+x;if(location.hash===n||(!x&&!location.hash))draw();else location.hash=n}
 function calc(){var f=$('[data-f=pacco]');if(!f)return;var g=0,t=0,l=dhl(S.addr&&S.addr.paese||'IT');$$('[name=o]:checked').forEach(function(c){g+=+c.dataset.g});if(l&&g)t=costo(l,g);$$('[name=sv]:checked').forEach(function(c){t+=+c.dataset.p});$('#pc').textContent=l?g?m(t):'—':'Non spediamo in questo Paese';return g}
 function piccola(file,cb,lato){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,(lato||900)/Math.max(im.width,im.height)),c=document.createElement('canvas'),q=.8,d;c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>158000&&q>.1);URL.revokeObjectURL(u);cb(d.length>158000?'':d)};im.onerror=function(){cb('')};im.src=u}
