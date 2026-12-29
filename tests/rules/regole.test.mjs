@@ -33,7 +33,8 @@ await env.withSecurityRulesDisabled(async (ctx) => {
 });
 
 console.log('== 2. admin: email della lista solo se verificata, o claim admin ==');
-await prova('email admin NON verificata non è admin', () => assertFails(getDocs(collection(db('x', nonVerificata('admin@lillofind.com')), 'orders'))));
+await prova('email admin NON verificata non è admin', () => assertFails(getDocs(collection(db('x', nonVerificata('yishionvt@gmail.com')), 'orders'))));
+await prova('admin@lillofind.com non è più admin, nemmeno verificata', () => assertFails(getDocs(collection(db('w', verificata('admin@lillofind.com')), 'orders'))));
 await prova('email admin verificata è admin', () => assertSucceeds(getDocs(collection(db('y', verificata('yishionvt@gmail.com')), 'orders'))));
 await prova('claim admin:true è admin', () => assertSucceeds(getDocs(collection(db('z', { admin: true }), 'orders'))));
 
