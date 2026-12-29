@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-12-03.5';
+  window.LF_BUILD='2026-12-29.1';
   (function(){
     var last=0;
     function busy(){
@@ -336,6 +336,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         // Non resettare i filtri se il link porta già una ricerca/categoria.
         if(go==='shop'){ showPg('shop'); if(!_hasShopParams && window.resetFilters) resetFilters(); }
         else if(go==='new'){ if(window.goNewArrivals) goNewArrivals(); else showPg('shop'); }
+        else if(go==='catalogo'){ if(!_hasShopParams && window.openCatalog) openCatalog(); } // con i filtri ci pensa _applyShopFromURL
         else if(go==='sport'){ showPg('shop'); setTimeout(function(){ if(window.setFilter) setFilter('style','Sport'); }, 250); }
         else if(go==='lfpoints'){ showPg('lfpoints'); }
         else if(go==='cart'){ showPg('cart'); }
@@ -408,6 +409,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <div style="display:flex;flex-direction:column;gap:2px;">
         <button onclick="showPg('shop');closeDrawer();resetFilters()" class="drawer-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg> Shop</button>
         <!-- Categorie a cascata -->
+        <button onclick="closeDrawer();openCatalog()" class="drawer-link"><svg class=ic aria-hidden=true><use href=icons.svg#package></use></svg> Catalogo completo</button>
         <button onclick="closeDrawer();goNewArrivals()" class="drawer-link"><svg class=ic aria-hidden=true><use href=icons.svg#sparkle></use></svg> Ultimi arrivi</button>
         <button class="drawer-acc" onclick="toggleDrawerAcc(this)">Categorie <span class="drawer-acc-arr">▾</span></button>
         <div class="drawer-sub" id="dd-shop-m"></div>
@@ -552,6 +554,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         <button class="nbtn" onclick="showPg('shop');resetFilters()">Shop <span class="nav-dd-arr">▾</span></button>
         <div class="nav-dd-menu" id="dd-shop"></div>
       </div>
+      <button class="nbtn nbtn-cat" onclick="openCatalog()">Catalogo</button>
       <button class="nbtn" onclick="goNewArrivals()" style="white-space:nowrap;">Novità</button>
       <div class="nav-dd">
         <button class="nbtn" onclick="showPg('shop');setTimeout(()=>setFilter('model','Sneakers'),80)" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14s-1-1 1-5l2-2 4 1 1 3 5-1 2 2s1 2-2 3l-4 1H5z"/><path d="M3 14l18 0"/></svg>Sneakers <span class="nav-dd-arr">▾</span></button>
@@ -1059,7 +1062,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <!-- Main -->
     <main style="flex:1;padding:24px 16px;min-width:0;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-        <h2 class="bb" style="font-size:44px;">Shop</h2>
+        <h2 class="bb" id="shop-title" style="font-size:44px;">Shop</h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <p id="s-count" style="font-size:11px;color:var(--dim);letter-spacing:1px;"></p>
           <!-- Sort dropdown -->
@@ -2356,6 +2359,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <button class="flink" onclick="showPg('shop')"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#shopping-bag></use></svg></span>Shop</button>
       <button class="flink" onclick="location.href='subscriptions.html'"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#game-controller></use></svg></span>Digital Gear</button>
       <button class="flink" onclick="showPg('lfpoints')"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#star-fill></use></svg></span>LFPoints</button>
+      <button class="flink" onclick="openCatalog()"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#package></use></svg></span><span>Catalogo completo</span></button>
       <button class="flink" onclick="goNewArrivals()"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#sparkle></use></svg></span><span data-i18n="foot.newarrivals">Nuovi Arrivi</span></button>
       <button class="flink" onclick="openInfo('brand')"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#tag></use></svg></span>Brand</button>
       <button class="flink" onclick="openInfo('outlet')"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#bookmark-simple></use></svg></span>Outlet</button>
@@ -3946,7 +3950,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     // NO — restano "solo su sport". La ricerca li trova comunque.
     const inSportView=!!(filters.football||filters.basket||filters.style==='Sport'||filters.model==='Ciclismo');
     _shopFiltered=products.filter(p=>
-      (inSportView||q||!isSportOnly(p))&&
+      (_catalogo||inSportView||q||!isSportOnly(p))&&
       (!filters.model||matchesModelFilter(p,filters.model))&&
       (!filters.brand||canonBrand(p.brand)===filters.brand)&&
       (!filters.size ||(Array.isArray(p.sizes)&&p.sizes.includes(filters.size))||p.size===filters.size)&&
@@ -6780,7 +6784,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     if(shop){
       const groups={};
       MODEL_FILTERS.forEach(mf=>{ if(!products.some(p=>matchesModelFilter(p,mf.label))) return; (groups[mf.group]=groups[mf.group]||[]).push(mf.label); });
-      shop.innerHTML='<button class="nav-dd-item" style="font-weight:700;" onclick="showPg(\'shop\');resetFilters()">Tutti i prodotti</button>'+
+      shop.innerHTML='<button class="nav-dd-item" style="font-weight:700;" onclick="openCatalog()">Tutti i prodotti</button>'+
         Object.entries(groups).map(([g,labels])=>`<div class="nav-dd-grp">${g}</div>`+labels.map(l=>`<button class="nav-dd-item" onclick="setFilters2(${js(l)},'')">${lfEsc(l)}</button>`).join('')).join('');
     }
 
@@ -6803,7 +6807,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     if(shopM){
       const groups={};
       MODEL_FILTERS.forEach(mf=>{ if(!products.some(p=>matchesModelFilter(p,mf.label))) return; (groups[mf.group]=groups[mf.group]||[]).push(mf.label); });
-      shopM.innerHTML='<button style="font-weight:700;color:var(--k);" onclick="setFilters2(\'\',\'\');closeDrawer()">Tutti i prodotti</button>'+
+      shopM.innerHTML='<button style="font-weight:700;color:var(--k);" onclick="openCatalog();closeDrawer()">Tutti i prodotti</button>'+
         Object.entries(groups).map(([g,labels])=>`<div class="nav-dd-grp">${g}</div>`+labels.map(l=>`<button onclick="setFilters2(${js(l)},'');closeDrawer()">${lfEsc(l)}</button>`).join('')).join('');
     }
     const snM=document.getElementById('dd-sneakers-m');
@@ -6845,6 +6849,16 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     window.scrollTo({top:0});
   };
 
+  // «Catalogo»: lo shop con dentro TUTTI i prodotti, anche i kit sport che la
+  // vista normale tiene da parte. Filtri, ricerca e "Azzera" restano nel catalogo;
+  // si esce aprendo lo shop dal menu (showPg('shop')).
+  let _catalogo=false;
+  window._setCatalogo=function(on){
+    _catalogo=!!on;
+    const t=document.getElementById('shop-title'); if(t) t.textContent=_catalogo?'Catalogo':'Shop';
+  };
+  window.openCatalog=function(){ goNewArrivals(); _setCatalogo(true); renderShop(); };
+
   // ── URL condivisibile dello shop (ricerca + filtri + ordinamento) ──────
   // Ogni cambio di filtro passa da renderShop → _doRenderShop, quindi qui
   // sincronizziamo lo stato nella query string. Così l'utente può copiare il
@@ -6860,6 +6874,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       const q=(document.getElementById('shop-search')?.value||'').trim();
       const sort=(document.getElementById('shop-sort')?.value||'new');
       const sp=new URLSearchParams();
+      if(_catalogo) sp.set('go','catalogo');
       if(q) sp.set('q',q);
       if(filters.model)  sp.set('cat',filters.model);
       if(filters.brand)  sp.set('brand',filters.brand);
@@ -6907,6 +6922,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       if(!_hasShopUrlParams(p)) return false;  // nessun filtro nell'URL
       if(typeof showPg!=='function') return false; // app non ancora pronta → riprova
       showPg('shop');
+      _setCatalogo(p.get('go')==='catalogo');
       filters={model:'',brand:'',size:'',style:'',color:'',gender:'',football:false,basket:false,priceMin:null,priceMax:null};
       if(p.get('cat'))    filters.model=p.get('cat');
       if(p.get('brand'))  filters.brand=p.get('brand');
@@ -7349,7 +7365,9 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       if(location.pathname+location.search!==want){ try{ history.replaceState(history.state,'',want); }catch(_){} }
     }
     const _showPgNoHist=window.showPg;
-    window.showPg=function(){ const r=_showPgNoHist.apply(this,arguments); pgSync(); pageUrl(); return r; };
+    // Tornando indietro (popstate) la barra ha già l'indirizzo giusto: il catalogo resta catalogo
+    window.showPg=function(id){ if(id==='shop') window._setCatalogo(H.fromPop && new URLSearchParams(location.search).get('go')==='catalogo');
+      const r=_showPgNoHist.apply(this,arguments); pgSync(); pageUrl(); return r; };
 
     addEventListener('popstate',e=>{
       if(H.pending>0){

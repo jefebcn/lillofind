@@ -1,6 +1,6 @@
 # Stato – LILLOFIND
 
-Aggiornato: 2026-12-03 · restyling nero/bianco/oro e acquisto più semplice
+Aggiornato: 2026-12-29 · pagina Catalogo con tutti i prodotti
 
 ## Dove siamo
 - Shop su lillofind.shop (catalogo Yupoo + WooCommerce), backend Cloudflare Worker, Firestore gratuito.
@@ -9,6 +9,7 @@ Aggiornato: 2026-12-03 · restyling nero/bianco/oro e acquisto più semplice
 - Spedizione di gruppo e LF Vault tolti dal sito (vault.html → redirect alla home in firebase.json).
 - Home accorciata, con barra di ricerca in cima (suggerimenti + Invio porta allo shop): apertura, categorie, ultimi arrivi, scelti per te, marchi, LFPoints, garanzie (+ visti di recente e recensioni se ci sono). Pubblicazione Instagram ferma (scelta di Alex).
 - Accesso admin: admin@lillofind.com ha il permesso admin (workflow «Accesso admin», PR #391). Negli ordini admin ogni articolo mostra Taglia e Colore (PR #397).
+- Pagina «Catalogo» (`/?go=catalogo`, `openCatalog()` in index.html): tutti i prodotti, anche i ~930 sport che lo Shop normale tiene da parte (`isSportOnly`). Filtri e ricerca sono quelli dello Shop. Nessun import: il sito rinnovato usa lo stesso catalogo di prima.
 - Banner «Scarica l'app FantaTitano» sotto il logo → fantatitano.site/link. Apertura con 4 foto generate in Figma (file «LILLOFIND – immagini sito») + look1, in WebP; card prodotto in Yupoo «small» (PR #398).
 
 ## Aperto / in corso
@@ -24,11 +25,13 @@ Aggiornato: 2026-12-03 · restyling nero/bianco/oro e acquisto più semplice
 ## Decisioni recenti di Alex ancora valide
 - Costo zero (niente Blaze). Merge sempre dopo CI verde.
 - Palette nero / bianco / oro. Niente Spedizione di gruppo né LF Vault. Niente post su Instagram.
+- Prodotti di prima del rinnovo: pagina dedicata + ricerca, una volta sola (niente sincronizzazione).
 - Prezzi Earhive: costo + massimo 15 $.
 
 ## Attenzione
 - Il pannello admin è scuro: lì il brand è oro (override in admin.html), non il nero di style.css.
 - Lo smoke test controlla il contrasto AA: l'oro come testo su chiaro va scuro (`--led-text` #735608).
 - `SHOTS=1 npm test` in tests/smoke salva lo screenshot di ogni vista in `tests/smoke/out/`: è il modo per vedere le pagine in locale.
+- Menu PC pieno: una voce in più sposta il logo dal centro sotto i 1450px (vedi `.nbtn-cat` in index.css).
 - Firestore gratuito: le operazioni su tutto il catalogo possono finire la quota del giorno.
 - Alex ha scritto una password in chat il 3/12: gli è stato chiesto di cambiarla.

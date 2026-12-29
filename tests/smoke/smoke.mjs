@@ -57,10 +57,11 @@ const PRODUCTS = [
   // Nome e marchio come li scrive un fornitore malizioso (o maldestro):
   // virgolette, backslash e HTML non devono rompere la pagina né eseguire niente.
   ['Br"and <b>X</b>', 'Giacca "Pro" l\'ultima \\ <img src=x onerror="window.__xss=1">', 'Giacche', 59, ['M', '<i>L</i>'], 4],
+  ['Juventus', 'Maglia Home 2025-26', 'tshirt', 35, ['S', 'M', 'L'], 5],
 ].map(([brand, name, category, price, sizes, days], i) => ({
   id: 'p' + i, brand, name, category, price, sizes, imageUrl: img(COLORS[i % COLORS.length]),
   createdAt: { seconds: now - days * 86400 }, ...(i === 5 ? { soldOut: true } : {}), ...(i === 4 ? { stock: 2 } : {}),
-  ...(i === 3 ? { style: 'Old Money' } : {}),
+  ...(i === 3 ? { style: 'Old Money' } : {}), ...(i === 9 ? { style: 'Calcio' } : {}),
   ...(i === 8 ? { description: '<script>window.__xss=2</script>Ottima <b>giacca</b><img src=x onerror="window.__xss=3">', model: 'M"1<i>' } : {}),
 }));
 const REVIEWS = [{ productId: 'p0', rating: 5, text: 'Giacca arrivata perfetta, taglia giusta.', userName: 'Marco', createdAt: { seconds: now - 5000 } }];
@@ -148,6 +149,9 @@ const INDEX = [
   // ricerca della home: suggerimenti mentre scrivi, Invio porta ai risultati dello shop
   ['ricerca home', "(async()=>{const i=document.getElementById('home-search-in');i.value='barbour';homeSuggest(i.value);await new Promise(r=>setTimeout(r,300));})()", "document.querySelector('#home-search-drop.open [data-open-pid]')!==null"],
   ['shop', "document.getElementById('home-search').requestSubmit()", "document.querySelector('#pg-shop.on')!==null && document.getElementById('shop-search').value==='barbour' && document.querySelectorAll('#pg-shop .pcard').length>0"],
+  // catalogo completo: anche i kit sport, che lo shop normale tiene da parte; "Azzera" non fa uscire
+  ['shop senza sport', "document.getElementById('shop-search').value='';showPg('shop');resetFilters()", "document.querySelectorAll('#s-grid .pcard').length>0 && !document.querySelector('#s-grid [data-open-pid=p9]')"],
+  ['catalogo', "openCatalog();resetFilters()", "document.getElementById('shop-title').textContent==='Catalogo' && document.querySelector('#s-grid [data-open-pid=p9]')!==null && /go=catalogo/.test(location.search)"],
   // la scheda deve poter scorrere (su PC un overflow:hidden nascondeva "Aggiungi al carrello")
   ['prodotto', "openProduct('p0')", "document.getElementById('prod-modal').classList.contains('open') && /auto|scroll/.test(getComputedStyle(document.querySelector('#prod-modal .modal-box')).overflowY)"],
   // i click veri (data-* + un solo listener, niente onclick con dentro i dati)
