@@ -117,7 +117,7 @@ function emailFooter() {
     <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 12px;"><tr>
       <td style="padding:0 10px;"><a href="https://lillofind.shop" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Shop</a></td>
       <td style="color:#4a4a44;">·</td>
-      <td style="padding:0 10px;"><a href="https://lillofind.shop/#/profilo" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Il mio profilo</a></td>
+      <td style="padding:0 10px;"><a href="https://lillofind.shop/prima.html?go=profile" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Il mio profilo</a></td>
       <td style="color:#4a4a44;">·</td>
       <td style="padding:0 10px;"><a href="mailto:noreply@lillofind.shop" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Assistenza</a></td>
     </tr></table>
@@ -597,7 +597,7 @@ export async function sendAccountEmail(data, { env, db, auth, ip }) {
     <div style="margin-top:14px;text-align:center;"><a href="${escHtml(link)}" style="display:inline-block;background:#23231f;color:#f5f2ec;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Imposta la password →</a></div>
     <div style="margin-top:12px;background:#fffceb;border:1px solid #f4ecc9;border-radius:8px;padding:10px 12px;font-size:12px;color:#6b6b63;line-height:1.6;">🔒 Il link vale per poco tempo. Se scade, dal sito usa «Password dimenticata?» con questa email.</div>
   </td></tr>
-  <tr><td style="padding:18px 32px 30px;"><a href="https://lillofind.shop/?auth=1" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Accedi al mio account →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per assistenza, rispondi a questa email.</p></td></tr>
+  <tr><td style="padding:18px 32px 30px;"><a href="https://lillofind.shop/prima.html?auth=1" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Accedi al mio account →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per assistenza, rispondi a questa email.</p></td></tr>
   <tr><td style="background:#23231f;padding:20px 32px;text-align:center;"><div style="font-size:15px;font-weight:800;letter-spacing:3px;color:#f5f2ec;">LILLOFIND</div><p style="margin:6px 0 0;font-size:11px;color:#66665e;">© 2026 LilloFind — lillofind.shop</p></td></tr>
 </table></td></tr></table></body></html>`;
   try {

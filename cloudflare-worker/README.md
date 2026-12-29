@@ -93,4 +93,4 @@ npx wrangler dev        # avvia in locale su http://localhost:8787
 
 ## Agente d'acquisto
 
-`POST /agente { azione, … }` e `GET /agenteNegozio` servono agente.html: le azioni sono elencate in fondo a `src/handlers/agente.js`.
+`POST /agente { azione, … }` e `GET /agenteNegozio` servono la home (index.html): le azioni sono elencate in fondo a `src/handlers/agente.js`.

@@ -77,7 +77,7 @@ function cartEmailHtml(items, unsubUrl) {
     </td></tr>
     <tr><td style="padding:20px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${more}</td></tr>
     <tr><td style="padding:26px 32px 8px;text-align:center;">
-      <a href="${SITE}?go=cart" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Torna al carrello →</a>
+      <a href="${SITE}prima.html?go=cart" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Torna al carrello →</a>
       <p style="margin:12px 0 0;font-size:12px;color:#8a8a80;">Accedi con lo stesso account: il carrello è salvato su tutti i tuoi dispositivi.</p>
     </td></tr>
     <tr><td style="padding:18px 32px 26px;text-align:center;">
@@ -152,7 +152,7 @@ function expiredHtml(o) {
     </td></tr>
     <tr><td style="padding:22px 32px 28px;text-align:center;">
       <p style="margin:0 0 18px;font-size:13px;color:#6b6b63;line-height:1.6;"><b>Hai già pagato?</b> Rispondi a questa email con la ricevuta e lo riattiviamo subito.</p>
-      <a href="${SITE}?go=shop" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Torna allo shop →</a>
+      <a href="${SITE}" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Torna allo shop →</a>
     </td></tr>`;
   return emailShell(inner, 'Il tuo ordine è stato annullato per mancato pagamento', 'Ordine annullato');
 }

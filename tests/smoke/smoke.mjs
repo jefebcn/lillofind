@@ -20,18 +20,18 @@ const ROOT = path.resolve(HERE, '../..');
 const OUT = path.join(HERE, 'out');
 const CONTRAST = fs.readFileSync(path.join(HERE, 'contrast.js'), 'utf8');
 
-// Aggiornamento forzato: LF_BUILD in index.html deve coincidere con version.json,
+// Aggiornamento forzato: LF_BUILD in prima.html deve coincidere con version.json,
 // altrimenti ogni visitatore ricaricherebbe la pagina una volta per sessione.
 {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).build;
-  const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/window\.LF_BUILD='([^']+)'/);
-  if (!m || m[1] !== v) { console.error(`✗ version.json (${v}) e LF_BUILD in index.html (${m && m[1]}) non coincidono`); process.exit(1); }
+  const m = fs.readFileSync(path.join(ROOT, 'prima.html'), 'utf8').match(/window\.LF_BUILD='([^']+)'/);
+  if (!m || m[1] !== v) { console.error(`✗ version.json (${v}) e LF_BUILD in prima.html (${m && m[1]}) non coincidono`); process.exit(1); }
 }
 
 // ── server statico ────────────────────────────────────────────────
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-// agente.html parla con il codice VERO del Worker (handlers/agente.js), su un
+// index.html parla con il codice VERO del Worker (handlers/agente.js), su un
 // Firestore in memoria: qui si prova il giro intero, cliente e agente.
 let agenteMod = null, agDb = null; const agKv = {}, agEnv = { ADMIN_EMAILS: '', CATALOG: { put: async (k, v) => { agKv[k] = v; }, get: async (k) => (agKv[k] ? JSON.parse(agKv[k]) : null) } };
 async function apiAgente(req, res) {
@@ -124,7 +124,7 @@ async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
   await ctx.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE)) {
-      if (/\/firebase\.js(\?|$)/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: pageFile === 'agente.html' ? AGENTE_STUB : FIREBASE_STUB });
+      if (/\/firebase\.js(\?|$)/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: pageFile === 'index.html' ? AGENTE_STUB : FIREBASE_STUB });
       return route.continue();
     }
     if (/js\.stripe\.com/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: STRIPE_STUB });
@@ -282,18 +282,28 @@ const AGENTE = [
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
 for (const width of [390, 1280].filter(w => !process.env.WIDTH || w === +process.env.WIDTH)) { // WIDTH=390 per una sola larghezza
-  if (want('index.html')) for (const theme of ['light', 'dark']) await run('index.html', INDEX, { width, theme });
-  if (want('agente.html')) { agenteMod = await import('../../cloudflare-worker/src/handlers/agente.js'); agDb = (await import('../../cloudflare-worker/test/mockdb.mjs')).mockDb(); for (const k in agKv) delete agKv[k]; }
-  if (want('agente.html')) await run('agente.html', AGENTE, { width, theme: 'light' });
+  if (want('prima.html')) for (const theme of ['light', 'dark']) await run('prima.html', INDEX, { width, theme });
+  if (want('index.html')) { agenteMod = await import('../../cloudflare-worker/src/handlers/agente.js'); agDb = (await import('../../cloudflare-worker/test/mockdb.mjs')).mockDb(); for (const k in agKv) delete agKv[k]; }
+  if (want('index.html')) await run('index.html', AGENTE, { width, theme: 'light' });
   for (const f of ['subscriptions.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
 }
 
 // localStorage rotto (JSON a meta', tipi sbagliati): prima un solo parse
 // fallito fermava tutto lo script e la home restava vuota.
-if (want('index.html')) await run('index.html', [
+if (want('prima.html')) await run('prima.html', [
   ['localStorage rotto', null, "document.querySelectorAll('#home-prods .pcard').length>0"],
   ['carrello con localStorage rotto', "showPg('cart')", "document.querySelector('#pg-cart.on')!==null"],
 ], { width: 390, theme: 'light', cart: '[{"id":', extra: { lf_wishlist: '{rotto', lf_rv: '"stringa"' } });
+
+// I link di prima della nuova home devono arrivare ancora al posto giusto.
+if (want('index.html') && (!process.env.WIDTH || process.env.WIDTH === '390')) {
+  const p = await browser.newPage(); await p.route('**/*', (r) => (r.request().url().startsWith(BASE) ? r.continue() : r.abort()));
+  for (const [da, a] of [['/?p=abc', '/prima.html?p=abc'], ['/?payment_intent=pi_1&redirect_status=succeeded', '/prima.html'], ['/?paypal=return&token=X', '/prima.html'], ['/#/profilo', '/prima.html'], ['/?go=cart', '/prima.html'], ['/?go=shop', '/#/negozio'], ['/agente.html#/guida', '/#/guida'], ['/agente.html?ref=abcdefghij12', '/?ref='], ['/?utm_source=pwa', '/?utm_source=pwa'], ['/prima.html?info=privacy', '/prima.html']]) {
+    await p.goto('about:blank'); await p.goto(BASE + da, { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(500);
+    const u = p.url().slice(BASE.length); if (u.startsWith(a)) console.log('✓ link ' + da); else { failures.push(da); console.log(`✗ link ${da} → ${u}, atteso ${a}`); }
+  }
+  if (!(await p.evaluate(() => document.getElementById('info-modal').classList.contains('open')))) { failures.push('info'); console.log('✗ la Privacy non si apre dal link'); }
+}
 
 await browser.close(); server.close();
 if (failures.length) { console.log(`\n${failures.length} viste con problemi (screenshot in tests/smoke/out/)`); process.exit(1); }
