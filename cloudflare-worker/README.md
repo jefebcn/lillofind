@@ -90,3 +90,7 @@ npx wrangler dev        # avvia in locale su http://localhost:8787
 - **yupooFetch**: fa molte richieste sequenziali a Yupoo/Taobao. Su pagine molto
   grandi il parsing regex può avvicinarsi al limite CPU del piano free Cloudflare;
   è uno strumento admin a uso occasionale — in caso di timeout, riprova.
+
+## Agente d'acquisto
+
+`POST /agente { azione, … }` e `GET /agenteNegozio` servono agente.html: le azioni sono elencate in fondo a `src/handlers/agente.js`.
