@@ -21,7 +21,8 @@ Aggiornato: 2026-12-29 · il nuovo LILLOFIND (agente d'acquisto) è la home
 - Pagamenti: bonifico con conferma a mano. PayPal è già scritto e provato, si accende con i secret `PAYPAL_CLIENT_ID` e `PAYPAL_CLIENT_SECRET` nel Worker. Carta (Stripe) non collegata qui.
 - Mancano da Alex: indirizzo del magazzino, tariffe DHL fuori Italia, percentuale affiliati, giorni di deposito, prezzi dei servizi (tutto dal pannello). Da chiedere a un consulente: saldo dei clienti, IVA e dazi. Ricerca per nome/foto dentro il sito: serve un'API dei mercati, di solito a pagamento.
 - **Da pensare con Alex (29/12: «ci penseremo poi»)**: un modo per chiedere un prodotto senza avere il link (descrizione o foto → l'agente cerca e risponde con prezzo).
-- Pagine legali: quelle del sito di prima, aperte con `prima.html?info=…`. La P.IVA scritta lì non supera il controllo della cifra finale e i testi non parlano del servizio di agente: servono i dati veri da Alex.
+- Alex NON ha partita IVA (29/12): tolti da tutto il sito i dati societari falsi (S.R.L., P.IVA, REA, sede). Non rimetterli. La nuova home ha pagine sue in `#/regole/…` (privacy, cookie, termini, recesso): testo di base, da far leggere a un professionista. Prima di ordini veri serve un commercialista.
+- Manca un'email di contatto funzionante: per ora ogni contatto passa dall'Assistenza del sito.
 - Negozio: vuoto finché Alex non aggiunge articoli dal pannello. Le copie di marchi non vi passano (catalogo di prima: 7.222 articoli da fornitori «reps», anche i «senza marca» hanno cartellini Arc'teryx, Purple, Polo). Il server le rifiuta e il prezzo parte solo dopo la conferma «non è una copia».
 - Niente «dalla Cina» nei testi, tranne la FAQ su dogana e tasse. Colori: nero, oro acceso #ffc400, bianco. Immagini `assets/ag-*` da Higgsfield.
 - «Workers Builds» di Cloudflare è rosso dal 21/12 (problema dell'account): il Worker si pubblica comunque da GitHub Actions. Serve lo screenshot dell'errore da Alex.
