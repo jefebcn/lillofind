@@ -120,7 +120,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 
 async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
   const mobile = width < 600;
-  const ctx = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile });
+  // niente service worker: qui il Worker finto è sullo stesso dominio e finirebbe in cache, online no
+  const ctx = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   await ctx.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE)) {
@@ -241,6 +242,9 @@ const AGENTE = [
   ['pacco pesato', clicca('[data-gt=pacchi]') + ';' + metti({ g: '1440' }) + inv('pesa'), "!!document.querySelector('[data-f=parte]')&&" + testo('Rimborsi (1)')],
   ['pacco spedito', metti({ tr: 'JD0123456789' }) + inv('parte'), testo('Nessun pacco da spedire')],
   ['articolo nuovo', clicca('[data-gt=articoli]') + ';' + metti({ nome: 'Cappello di lana', eu: '12.5', g: '200', tg: 'Unica', url: 'https://detail.1688.com/segreto', ok: true }) + inv('nuovo'), testo('I tuoi articoli')],
+  // CSV come lo salva Excel in italiano: punto e virgola, virgola nei decimali, virgolette, Windows-1252
+  ['negozio da CSV', "(()=>{const t='codice;nome;marca;fattura;categoria;prezzo;peso_g;taglie;colori;foto;link;originale\\r\\nX1;\"Sciarpa \"\"lunga\"\"; lana\";;;Accessori;1.012,50;250;Unica;Nero,Blu;;;s\u00ec\\r\\nX2;Felpa Nike;;;Felpe;30;700;M;;;;s\u00ec\\r\\nX3;Cintura;;;Accessori;15;200;;;;;\\r\\n';const d=new DataTransfer();d.items.add(new File([Uint8Array.from(t,c=>c.charCodeAt(0))],'a.csv'));document.querySelector('[data-f=csv] [name=file]').files=d.files;document.querySelector('[data-f=csv]').requestSubmit()})()", "/1 aggiunto, 0 già presenti, 2 scartati/.test(document.getElementById('csvr').textContent)&&/Riga 3, Felpa Nike.*fattura/.test(document.getElementById('csvr').textContent)&&/Sciarpa \"lunga\"; lana/.test(document.getElementById('v').textContent)&&/1\\.?012,50/.test(document.getElementById('v').textContent)"],
+  ['tolgo articolo da CSV', "window.confirm=()=>true;[...document.querySelectorAll('[data-az^=togliArticolo]')].find(b=>/Sciarpa/.test(b.dataset.ok)).click()", "!document.querySelector('[data-az^=togliArticolo][data-ok*=Sciarpa]')"],
   ['consegna', "__chi('mario');location.hash='#/account/pacchi';setTimeout(()=>" + clicca('[data-az^=consegnato]') + ',450)', testo('Consegnato') + '&&' + testo('JD0123456789') + '&&' + testo('5,00')],
   ['ordine consegnato', vai('account/ordini'), testo('Consegnato')],
   ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length===1&&" + testo('12,50') + "&&!/segreto/.test(document.body.innerHTML)"],

@@ -100,6 +100,14 @@ const prezzo = { azione: 'preventivo', merce: 26, commissione: 3, consegna: 1.5,
   eq([db.D.agent_orders[r.ids[0]].stato, db.D.agent_orders[r.ids[0]].totale], ['preventivo', 70], 'prezzo del Negozio, subito da pagare');
   eq((await mario({ azione: 'miei' })).ordini[0].link, '', 'il cliente non vede il fornitore del Negozio');
   await capo({ azione: 'togliArticolo', id }); eq(await negozio(env), [], 'articolo tolto');
+  // caricamento da CSV
+  const riga = (n, x = {}) => ({ riga: n, codice: 'A' + n, nome: 'Felpa ' + n, prezzo: 30, peso: 700, taglie: ['M'], colori: [], foto: 'https://foto.it/' + n + '.jpg', link: 'https://fornitore.it/' + n, originale: true, ...x });
+  await nega(() => mario({ azione: 'articoli', articoli: [riga(1)] }), 'permission-denied', 'il cliente non carica file');
+  const c = await capo({ azione: 'articoli', articoli: [riga(2), riga(3), riga(3), riga(4, { originale: false }), riga(5, { prezzo: null }), riga(6, { nome: 'Felpa Nike' }), riga(7, { marca: 'Rossi' }), riga(8, { marca: 'Nike', nome: 'Felpa Nike', fattura: 'FT 12/2026' }), riga(9, { foto: 'https://photo.yupoo.com/x/1/small.jpg' }), riga(10, { foto: 'http://foto.it/a.jpg' }), riga(11, { foto: 'javascript:alert(1)' })] });
+  eq([c.aggiunti, c.presenti, c.scartati.map((x) => x.riga)], [3, 1, [4, 5, 6, 7, 9, 10, 11]], 'CSV: entrano solo le righe giuste');
+  const pub = await negozio(env); eq([pub.map((x) => x.nome), pub.some((x) => 'fattura' in x || 'link' in x)], [['Felpa 2', 'Felpa 3', 'Felpa Nike'], false], 'CSV: ordine del file, fattura e fornitore privati');
+  eq((await capo({ azione: 'articoli', articoli: [riga(2), riga(3)] })).aggiunti, 0, 'stesso file due volte: niente doppioni');
+  for (let i = 0; i < 197; i++) db.D.agent_shop['Z' + i] = { nome: 'z' }; await nega(() => capo({ azione: 'articoli', articoli: [riga(20)] }), 'invalid-argument', 'massimo 200 articoli');
 }
 // 4) PayPal: importo, doppio incasso, interruzioni
 {
