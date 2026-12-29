@@ -639,6 +639,7 @@ app.post('/claimReward',         callable(loyalty.claimReward,          { auth: 
 app.post('/claimReferrals',      callable(loyalty.claimReferrals,       { auth: 'required' }));
 // Agente d'acquisto (agente.html): cliente e agente, i permessi li decide l'azione
 app.post('/agente', callable(agente.agente, { auth: 'required', noAnonymous: true }));
+app.get('/agenteConfig', async (c) => c.json(await agente.configPubblica(c.env), 200, { 'Cache-Control': 'public, max-age=60' }));
 app.get('/agenteNegozio', async (c) => c.json(await agente.negozio(c.env), 200, { 'Cache-Control': 'public, max-age=60' }));
 // Catalogo shop su Cloudflare KV (pubblicato dall'admin)
 app.post('/publishCatalog',      callable(catalog.publishCatalog,       { auth: 'adminEmail' }));
