@@ -172,10 +172,44 @@ const INDEX = [
     const inp=document.getElementById('vs-file'); inp.files=dt.files; inp.dispatchEvent(new Event('change'));
   })()`, "document.querySelectorAll('#vs-modal .vs-card').length===2 && /Identico/.test(document.getElementById('vs-modal').textContent) && !window.__xss"],
 ];
+// Anteprima del nuovo sito (agente d'acquisto): tutto il giro, dal link al pacco
+const inv = (f) => `document.querySelector('[data-f=${f}]').requestSubmit()`;
+const clicca = (q) => `document.querySelector('${q}').click()`;
+const metti = (o) => Object.entries(o).map(([k, v]) => `document.querySelector('#v [name=${k}]').${v === true ? 'checked=true' : 'value=' + JSON.stringify(v)};`).join('');
+const testo = (t) => `document.getElementById('v').innerText.includes(${JSON.stringify(t)})`;
+const AGENTE = [
+  ['home', null, "document.querySelectorAll('.srv>div').length===4"],
+  ['stima', "location.hash='#/stima'", "document.querySelector('[data-l]').offsetHeight===0 && document.querySelector('[data-p]').offsetHeight>0"],
+  ['stima calcolata', metti({ g: '2000' }) + inv('stima'), testo('22,00')],
+  ['stima volumetrica', metti({ g: '1000', a: '60', b: '40', c: '30' }) + inv('stima'), testo('122,00')],
+  ['ricerca per nome', "location.hash='#/';" + 'setTimeout(()=>{' + metti({ q: 'giacca <img src=x onerror=window.__xss=1>' }) + inv('cerca') + '},200)', testo('sui mercati cinesi') + '&&!window.__xss'],
+  ['link', metti({ q: 'guarda https://item.taobao.com/item.htm?id=123&x="><b>' }) + inv('cerca'), testo('Link di Taobao riconosciuto')],
+  ['copie rifiutate', metti({ nome: 'Scarpe replica 1:1', cny: '100', ok: true }) + inv('art'), testo('Le copie e le imitazioni') + "&&!JSON.parse(localStorage.lf_agente||'{\"cart\":[]}').cart.length"],
+  ['carrello', metti({ nome: 'Giacca <b>velluto</b>', cny: '100', q: '2', loc: '10', tg: 'L', col: 'marrone', ok: true }) + inv('art'), testo('26,88') + '&&' + testo('<b>velluto</b>')],
+  ['accedi', clicca('[data-ord]'), "!!document.querySelector('#v [data-login]')"],
+  ['ordine', clicca('#v [data-login]') + ';setTimeout(()=>' + clicca('[data-ord]') + ',300)', testo('Da pagare')],
+  ['saldo', clicca('[data-pay]'), "location.hash==='#/account/saldo'"],
+  ['ordine pagato', clicca('[data-top="100"]') + ";location.hash='#/account/ordini';setTimeout(()=>" + clicca('[data-pay]') + ',300)', testo('Acquisto in corso')],
+  ['magazzino', clicca('[data-adv]') + ';' + clicca('[data-adv]') + ";location.hash='#/account/magazzino'", testo('17,00') + '||' + testo('22,00')],
+  ['indirizzo', inv('pacco'), "!!document.querySelector('[data-f=addr]')"],
+  ['pacco', metti({ n: 'Mario Rossi', v: 'Via Roma 1', c: '47900', t: 'Rimini', p: 'RN' }) + inv('addr') + ';setTimeout(()=>' + inv('pacco') + ',300)', "location.hash==='#/account/pacchi'&&" + testo('In preparazione')],
+  ['pacco pesato', clicca('[data-padv]'), testo('Pesato e chiuso')],
+  ['consegna', clicca('[data-padv]') + ';' + clicca('[data-padv]'), testo('Consegnato')],
+  ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length>3"],
+  ['prodotto', clicca('.pc'), "!!document.querySelector('[data-f=neg]')"],
+  ['prodotto senza taglia', inv('neg'), testo('Scegli la taglia')],
+  ['negozio nel carrello', "document.querySelector('#v [name=tg][value=M]').checked=true;" + inv('neg'), "location.hash==='#/carrello'&&" + testo('19,00')],
+  ['negozio in ordini', clicca('[data-ord]'), testo('Da pagare') + '&&' + testo('Negozio')],
+  ['inoltro', "location.hash='#/inoltro'", "!!document.querySelector('[data-f=inoltro]')"],
+  ['guida', "location.hash='#/guida'", "document.querySelectorAll('.gd li').length===7"],
+  ['aiuto', "location.hash='#/aiuto/vietati'", "document.querySelector('#q-vietati').open"],
+  ['affiliati', "location.hash='#/affiliati'", "!!document.querySelector('[data-copy]')"],
+];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
 for (const width of [390, 1280]) {
   if (want('index.html')) for (const theme of ['light', 'dark']) await run('index.html', INDEX, { width, theme });
+  if (want('agente.html')) await run('agente.html', AGENTE, { width, theme: 'light' });
   for (const f of ['subscriptions.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
 }
 
