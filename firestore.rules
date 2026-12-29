@@ -17,7 +17,7 @@ service cloud.firestore {
       return signedIn() && (
         request.auth.token.get('admin', false) == true
         || (request.auth.token.get('email_verified', false) == true
-            && request.auth.token.email in ['yishionvt@gmail.com'])
+            && request.auth.token.email in ['yishionvt@gmail.com', 'admin@lillofind.com'])
       );
     }
     // Email del token utilizzabile per dare accesso a dati: solo se verificata.
