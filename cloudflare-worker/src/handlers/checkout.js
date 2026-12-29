@@ -119,10 +119,10 @@ function emailFooter() {
       <td style="color:#4a4a44;">·</td>
       <td style="padding:0 10px;"><a href="https://lillofind.shop/prima.html?go=profile" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Il mio profilo</a></td>
       <td style="color:#4a4a44;">·</td>
-      <td style="padding:0 10px;"><a href="mailto:noreply@lillofind.shop" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Assistenza</a></td>
+      <td style="padding:0 10px;"><a href="https://lillofind.shop/#/account/assistenza" style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#99a074;text-decoration:none;letter-spacing:1px;">Assistenza</a></td>
     </tr></table>
     <p style="margin:0 0 6px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#8a8a80;line-height:1.7;">Spedizione DHL Express · Reso 30 giorni · Qualità 1:1 verificata</p>
-    <p style="margin:0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#66665e;">Hai domande? Rispondi a questa email.<br>© 2026 LilloFind — lillofind.shop</p>
+    <p style="margin:0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#66665e;">Hai domande? Scrivici in Assistenza su lillofind.shop.<br>© 2026 LilloFind — lillofind.shop</p>
   </td></tr>`;
 }
 
@@ -483,7 +483,7 @@ export async function sendOrderEmails(o, env, opts = {}) {
     <tr><td style="background:#23231f;padding:24px 32px;text-align:center;">
       <div style="font-size:16px;font-weight:800;letter-spacing:3px;color:#f5f2ec;margin-bottom:8px;">LILLOFIND</div>
       <p style="margin:0 0 6px;font-size:11px;color:#8a8a80;line-height:1.7;">Spedizione DHL Express · Reso 30 giorni · Qualità 1:1 verificata</p>
-      <p style="margin:0;font-size:11px;color:#66665e;">Hai domande? Rispondi a questa email.<br>© 2026 LilloFind — lillofind.shop</p>
+      <p style="margin:0;font-size:11px;color:#66665e;">Hai domande? Scrivici in Assistenza su lillofind.shop.<br>© 2026 LilloFind — lillofind.shop</p>
     </td></tr>
   </table>
 </td></tr>
@@ -597,7 +597,7 @@ export async function sendAccountEmail(data, { env, db, auth, ip }) {
     <div style="margin-top:14px;text-align:center;"><a href="${escHtml(link)}" style="display:inline-block;background:#23231f;color:#f5f2ec;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Imposta la password →</a></div>
     <div style="margin-top:12px;background:#fffceb;border:1px solid #f4ecc9;border-radius:8px;padding:10px 12px;font-size:12px;color:#6b6b63;line-height:1.6;">🔒 Il link vale per poco tempo. Se scade, dal sito usa «Password dimenticata?» con questa email.</div>
   </td></tr>
-  <tr><td style="padding:18px 32px 30px;"><a href="https://lillofind.shop/prima.html?auth=1" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Accedi al mio account →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per assistenza, rispondi a questa email.</p></td></tr>
+  <tr><td style="padding:18px 32px 30px;"><a href="https://lillofind.shop/prima.html?auth=1" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Accedi al mio account →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per aiuto scrivici in Assistenza su lillofind.shop.</p></td></tr>
   <tr><td style="background:#23231f;padding:20px 32px;text-align:center;"><div style="font-size:15px;font-weight:800;letter-spacing:3px;color:#f5f2ec;">LILLOFIND</div><p style="margin:6px 0 0;font-size:11px;color:#66665e;">© 2026 LilloFind — lillofind.shop</p></td></tr>
 </table></td></tr></table></body></html>`;
   try {
@@ -646,7 +646,7 @@ export async function sendCredentialsEmail(data, { env }) {
   <tr><td style="background:#23231f;padding:26px 32px;text-align:center;"><div style="font-size:26px;font-weight:800;letter-spacing:4px;color:#f5f2ec;">LILLOFIND</div><div style="font-size:10px;letter-spacing:3px;color:#99a074;text-transform:uppercase;margin-top:4px;">I tuoi abbonamenti</div></td></tr>
   <tr><td style="padding:30px 32px 8px;"><h1 style="font-size:22px;color:#23231f;margin:0 0 6px;">Ciao ${escHtml(name)}! 🔑</h1><p style="font-size:14px;color:#6b6b63;line-height:1.6;margin:0;">Ecco le credenziali dei tuoi abbonamenti${data.orderId ? ' (ordine <b>' + escHtml(data.orderId) + '</b>)' : ''}. Le ritrovi sempre nel tuo profilo sul sito, nella sezione <b>I Miei Abbonamenti</b>.</p></td></tr>
   <tr><td style="padding:18px 32px 0;">${blocks}</td></tr>
-  <tr><td style="padding:8px 32px 30px;"><a href="https://lillofind.shop/" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Vai al mio profilo →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per assistenza, rispondi a questa email.</p></td></tr>
+  <tr><td style="padding:8px 32px 30px;"><a href="https://lillofind.shop/" style="display:inline-block;background:#C8FF00;color:#0a0a0a;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">Vai al mio profilo →</a><p style="font-size:11px;color:#a8a89e;margin-top:16px;line-height:1.6;">Tieni riservate queste credenziali. Per aiuto scrivici in Assistenza su lillofind.shop.</p></td></tr>
 </table></td></tr></table></body></html>`;
   try {
     const resp = await fetch('https://api.resend.com/emails', {

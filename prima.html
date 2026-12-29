@@ -94,7 +94,7 @@
   // versione vecchia (anche per giorni, sull'app installata): qui si confronta
   // con version.json e, se è cambiata, si svuota la cache e si ricarica, una
   // volta sola. Mai durante il checkout o mentre si scrive in un campo.
-  window.LF_BUILD='2026-12-29.1';
+  window.LF_BUILD='2026-12-29.2';
   (function(){
     var last=0;
     function busy(){
@@ -432,7 +432,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
         <p class="lf-eyebrow" style="margin-bottom:4px;">Il tuo saldo</p>
         <p style="font-family:var(--font-display);font-size:32px;color:var(--led-text);"><span id="d-pts">0</span> PTS</p>
       </div>
-      <p style="font-size:10.5px;color:var(--ink-soft);letter-spacing:1px;"><a href="mailto:support@lillofind.com">support@lillofind.com</a></p>
+      <p style="font-size:10.5px;color:var(--ink-soft);letter-spacing:1px;"><a href="/#/account/assistenza">Assistenza</a></p>
     </div>
   </nav>
 </div>
@@ -2383,7 +2383,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       <button class="flink" onclick="openInfo('note-legali')"><span class="fico"><svg class=ic aria-hidden=true><use href=icons.svg#clipboard-text></use></svg></span>Note Legali</button>
       <div style="margin-top:18px;border:1px solid rgba(245,242,236,.14);border-radius:var(--radius);padding:14px;background:rgba(245,242,236,.04);">
         <p style="font-size:11px;color:rgba(245,242,236,.5);letter-spacing:.3px;line-height:1.9;">
-          <svg class=ic aria-hidden=true><use href=icons.svg#buildings></use></svg> LILLOFIND S.R.L.<br/>P.IVA: IT 12874930963<br/>REA: MI – 2714501<br/>Cap. Soc. €10.000 i.v.<br/><svg class=ic aria-hidden=true><use href=icons.svg#map-pin></use></svg> Tower A, The Walk — JBR, Dubai, UAE
+          <svg class=ic aria-hidden=true><use href=icons.svg#buildings></use></svg> LILLOFIND, gestito da Alex Conti
         </p>
       </div>
     </div>
@@ -2394,7 +2394,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 
   <!-- Bottom bar -->
   <div style="padding:16px 24px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1200px;margin:0 auto;">
-    <p style="font-size:11px;color:rgba(246,243,238,.72);letter-spacing:.3px;">© 2026 LILLOFIND S.R.L. — All rights reserved.</p>
+    <p style="font-size:11px;color:rgba(246,243,238,.72);letter-spacing:.3px;">© 2026 LILLOFIND</p>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <span style="font-size:10.5px;color:rgba(246,243,238,.72);letter-spacing:1px;margin-right:2px;"><svg class=ic aria-hidden=true><use href=icons.svg#credit-card></use></svg> Pagamenti</span>
       <div class="foot-badge" style="font-size:10.5px;padding:4px 9px;">VISA</div>
@@ -6109,7 +6109,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <div><strong style="font-size:12px;">Conferma e tracking</strong><p style="font-size:11px;color:var(--mid);margin-top:4px;">Riceverai una email di conferma. Appena il pacco viene spedito, il codice DHL apparirà nella sezione "Traccia Pacco" del tuo profilo.</p></div>
   </div>
 </div>
-<p style="font-size:10.5px;color:var(--dim);">Problemi con l'ordine? Scrivi a <strong>support@lillofind.com</strong> entro 24h dall'acquisto.</p>`
+<p style="font-size:10.5px;color:var(--dim);">Problemi con l'ordine? Scrivi a <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a> entro 24h dall'acquisto.</p>`
     },
     'spedizioni':{
       title:'✈️ Spedizioni DHL Express',
@@ -6135,7 +6135,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 </div>
 <p style="font-size:12px;font-weight:600;margin-bottom:10px;">Come effettuare un reso:</p>
 <ol style="padding-left:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:20px;font-size:11px;color:var(--mid);">
-  <li>Scrivi a <strong>support@lillofind.com</strong> con oggetto "RESO — [numero ordine]"</li>
+  <li>Scrivi a <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a> con oggetto "RESO — [numero ordine]"</li>
   <li>Il nostro team ti invierà entro 24h l'etichetta DHL prepagata</li>
   <li>Imballa il prodotto nelle condizioni originali (tag attaccati, non lavato)</li>
   <li>Consegna il pacco al punto DHL più vicino</li>
@@ -6159,13 +6159,13 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <div style="border:1px solid var(--border);padding:12px 14px;"><strong style="font-size:11px;">3. Codice nel profilo</strong><p style="font-size:10.5px;color:var(--mid);margin-top:4px;">Non appena spedito, il codice DHL e lo stato appaiono nella sezione "Traccia Pacco" del tuo profilo.</p></div>
   <div style="border:1px solid var(--led);padding:12px 14px;background:color-mix(in srgb,var(--led2) 6%,transparent);"><strong style="font-size:11px;">4. Link diretto DHL</strong><p style="font-size:10.5px;color:var(--mid);margin-top:4px;">Dal profilo puoi aprire direttamente il sito DHL con il codice pre-compilato per aggiornamenti in tempo reale.</p></div>
 </div>
-<p style="font-size:10.5px;color:var(--dim);">Non riesci a vedere il tracking? Contatta support@lillofind.com con il tuo nome e data d'acquisto.</p>`
+<p style="font-size:10.5px;color:var(--dim);">Non riesci a vedere il tracking? Scrivici in <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a> con il tuo nome e data d'acquisto.</p>`
     },
     'privacy':{
       title:'🔐 Privacy Policy',
       body:`<p style="margin-bottom:16px;font-size:11px;">Ultimo aggiornamento: Gennaio 2025 — In conformità al Regolamento UE 2016/679 (GDPR)</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Chi tratta i tuoi dati</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Titolare del trattamento: LILLOFIND S.R.L., P.IVA IT 12874930963 — Tower A, The Walk, Jumeirah Beach Residence, Dubai, UAE. Contatto DPO: privacy@lillofind.com</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Titolare del trattamento: Alex Conti, che gestisce LILLOFIND. Per scrivergli: <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a>.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Quali dati raccogliamo</p>
 <ul style="font-size:11px;color:var(--mid);list-style:disc;padding-left:18px;margin-bottom:16px;line-height:1.9;">
   <li>Dati anagrafici e di contatto (nome, email) forniti in fase di registrazione</li>
@@ -6181,12 +6181,12 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <li>Adempimento degli obblighi di legge</li>
 </ul>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">I tuoi diritti</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Hai diritto di accesso, rettifica, cancellazione, limitazione del trattamento e portabilità dei dati. Per esercitare questi diritti scrivi a privacy@lillofind.com.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Hai diritto di accesso, rettifica, cancellazione, limitazione del trattamento e portabilità dei dati. Per esercitare questi diritti scrivici in <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a>.</p>
 <p style="font-size:11px;color:var(--dim);">I dati non vengono mai venduti o ceduti a terzi per scopi commerciali.</p>`,
       en:{ title:'🔐 Privacy Policy',
       body:`<p style="margin-bottom:16px;font-size:11px;">Last updated: January 2025 — In compliance with EU Regulation 2016/679 (GDPR)</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Who processes your data</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Data controller: LILLOFIND S.R.L., VAT IT 12874930963 — Tower A, The Walk, Jumeirah Beach Residence, Dubai, UAE. DPO contact: privacy@lillofind.com</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Data controller: Alex Conti, who runs LILLOFIND. To write to him: <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Support</a>.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">What data we collect</p>
 <ul style="font-size:11px;color:var(--mid);list-style:disc;padding-left:18px;margin-bottom:16px;line-height:1.9;">
   <li>Identity and contact data (name, email) provided at sign-up</li>
@@ -6202,7 +6202,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <li>Compliance with legal obligations</li>
 </ul>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Your rights</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">You have the right to access, rectify, erase, restrict processing and to data portability. To exercise these rights write to privacy@lillofind.com.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">You have the right to access, rectify, erase, restrict processing and to data portability. To exercise these rights write to <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Support</a>.</p>
 <p style="font-size:11px;color:var(--dim);">Your data is never sold or transferred to third parties for commercial purposes.</p>` }
     },
     'cookie':{
@@ -6224,7 +6224,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <p style="font-size:10.5px;color:var(--mid);margin-top:4px;">Usati per mostrare contenuti pertinenti sui social. Richiedono consenso esplicito e possono essere revocati in qualsiasi momento.</p>
   </div>
 </div>
-<p style="font-size:11px;color:var(--dim);">Puoi gestire le preferenze cookie attraverso le impostazioni del tuo browser o contattando privacy@lillofind.com.</p>`,
+<p style="font-size:11px;color:var(--dim);">Puoi gestire le preferenze cookie attraverso le impostazioni del tuo browser o scrivendoci in <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a>.</p>`,
       en:{ title:'🍪 Cookie Policy',
       body:`<p style="margin-bottom:16px;font-size:11px;">In compliance with Directive 2009/136/EC and the GDPR.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">What cookies are</p>
@@ -6243,7 +6243,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     <p style="font-size:10.5px;color:var(--mid);margin-top:4px;">Used to show relevant content on social media. Require explicit consent and can be withdrawn at any time.</p>
   </div>
 </div>
-<p style="font-size:11px;color:var(--dim);">You can manage cookie preferences via your browser settings or by contacting privacy@lillofind.com.</p>` }
+<p style="font-size:11px;color:var(--dim);">You can manage cookie preferences via your browser settings or by writing to <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Support</a>.</p>` }
     },
     'termini':{
       title:'📄 Termini di Servizio',
@@ -6253,11 +6253,11 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">2. Account Utente</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:14px;">Sei responsabile di mantenere la riservatezza delle credenziali di accesso. Ogni attività effettuata dal tuo account è di tua responsabilità. LILLOFIND si riserva il diritto di sospendere account in violazione di questi termini.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">3. Prezzi e Pagamenti</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:14px;">I prezzi indicati sono comprensivi di IVA. LILLOFIND si riserva il diritto di modificare i prezzi in qualsiasi momento. I prezzi al momento dell'ordine sono vincolanti.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:14px;">LILLOFIND si riserva il diritto di modificare i prezzi in qualsiasi momento. I prezzi al momento dell'ordine sono vincolanti.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">4. Programma LFPOINTS</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:14px;">I punti LFPOINTS non hanno valore monetario diretto. LILLOFIND si riserva il diritto di modificare o terminare il programma con preavviso di 30 giorni. I punti non sono trasferibili.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">5. Proprietà Intellettuale</p>
-<p style="font-size:11px;color:var(--mid);">Tutti i contenuti della piattaforma (testi, immagini, loghi, design) sono di proprietà di LILLOFIND S.R.L. È vietata la riproduzione senza autorizzazione scritta.</p>`,
+<p style="font-size:11px;color:var(--mid);">Tutti i contenuti della piattaforma (testi, immagini, loghi, design) sono di LILLOFIND o dei rispettivi proprietari. È vietata la riproduzione senza autorizzazione scritta.</p>`,
       en:{ title:'📄 Terms of Service',
       body:`<p style="margin-bottom:16px;font-size:11px;">Last updated: January 2025. Please read carefully before using the LILLOFIND platform.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">1. Acceptance of Terms</p>
@@ -6265,11 +6265,11 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">2. User Account</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:14px;">You are responsible for keeping your login credentials confidential. Any activity carried out from your account is your responsibility. LILLOFIND reserves the right to suspend accounts in breach of these terms.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">3. Prices and Payments</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:14px;">Prices shown include VAT. LILLOFIND reserves the right to change prices at any time. Prices at the time of order are binding.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:14px;">LILLOFIND reserves the right to change prices at any time. Prices at the time of order are binding.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">4. LFPOINTS Program</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:14px;">LFPOINTS have no direct monetary value. LILLOFIND reserves the right to modify or end the program with 30 days' notice. Points are not transferable.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">5. Intellectual Property</p>
-<p style="font-size:11px;color:var(--mid);">All platform content (text, images, logos, design) is owned by LILLOFIND S.R.L. Reproduction without written authorization is prohibited.</p>` }
+<p style="font-size:11px;color:var(--mid);">All platform content (text, images, logos, design) belongs to LILLOFIND or its respective owners. Reproduction without written authorization is prohibited.</p>` }
     },
     'recesso':{
       title:'↩️ Diritto di Recesso',
@@ -6278,7 +6278,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <p style="font-size:11px;color:var(--mid);margin-top:4px;">In conformità al D.Lgs. 206/2005 (Codice del Consumo) e alla Direttiva UE 2011/83.</p>
 </div>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Come esercitare il diritto di recesso</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Per esercitare il diritto di recesso è sufficiente inviare una comunicazione a <strong>support@lillofind.com</strong> entro 30 giorni dalla ricezione del prodotto, con oggetto "RECESSO — [numero ordine]".</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Per esercitare il diritto di recesso è sufficiente inviare una comunicazione a <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a> entro 30 giorni dalla ricezione del prodotto, con oggetto "RECESSO — [numero ordine]".</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Tempi di rimborso</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:16px;">Il rimborso viene accreditato entro <strong>14 giorni lavorativi</strong> dalla ricezione del prodotto reso, sullo stesso metodo di pagamento utilizzato. Non vengono applicate penali.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Eccezioni</p>
@@ -6293,7 +6293,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   <p style="font-size:11px;color:var(--mid);margin-top:4px;">In compliance with Italian Legislative Decree 206/2005 (Consumer Code) and EU Directive 2011/83.</p>
 </div>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">How to exercise the right of withdrawal</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">To withdraw, simply send a message to <strong>support@lillofind.com</strong> within 30 days of receiving the product, with subject "WITHDRAWAL — [order number]".</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">To withdraw, simply send a message to <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a> within 30 days of receiving the product, with subject "WITHDRAWAL — [order number]".</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Refund times</p>
 <p style="font-size:11px;color:var(--mid);margin-bottom:16px;">The refund is credited within <strong>14 business days</strong> of receiving the returned product, to the same payment method used. No penalties apply.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Exceptions</p>
@@ -6305,37 +6305,23 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
     },
     'note-legali':{
       title:'⚖️ Note Legali',
-      body:`<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Ragione Sociale</p>
+      body:`<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Chi gestisce il sito</p>
 <div style="border:1px solid var(--border);padding:14px;margin-bottom:16px;font-size:11px;color:var(--mid);line-height:1.9;">
-  LILLOFIND S.R.L.<br/>
-  P.IVA: IT 12874930963<br/>
-  Codice Fiscale: 12874930963<br/>
-  REA: MI – 2714501<br/>
-  Capitale Sociale: €10.000,00 interamente versato<br/>
-  Sede Legale: Tower A, The Walk — Jumeirah Beach Residence, Dubai, Emirati Arabi Uniti
+  LILLOFIND è gestito da Alex Conti.
 </div>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Responsabilità</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">LILLOFIND S.R.L. non è responsabile per eventuali danni diretti o indiretti derivanti dall'utilizzo del sito web o dall'interruzione temporanea del servizio per manutenzione.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">LILLOFIND non è responsabile per eventuali danni diretti o indiretti derivanti dall'utilizzo del sito web o dall'interruzione temporanea del servizio per manutenzione.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Legge Applicabile e Foro Competente</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">I presenti termini sono regolati dalla legge italiana. Per qualsiasi controversia è competente il Tribunale di Milano, salvo diversa previsione di legge a favore del consumatore.</p>
-<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Risoluzione Alternativa delle Controversie (ODR)</p>
-<p style="font-size:11px;color:var(--mid);">In conformità al Regolamento UE 524/2013, per eventuali controversie relative a contratti online puoi utilizzare la piattaforma ODR della Commissione Europea: <strong>ec.europa.eu/consumers/odr</strong></p>`,
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">I presenti termini sono regolati dalla legge italiana. Per qualsiasi controversia è competente il Tribunale di Milano, salvo diversa previsione di legge a favore del consumatore.</p>`,
       en:{ title:'⚖️ Legal Notice',
-      body:`<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Company details</p>
+      body:`<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Who runs the site</p>
 <div style="border:1px solid var(--border);padding:14px;margin-bottom:16px;font-size:11px;color:var(--mid);line-height:1.9;">
-  LILLOFIND S.R.L.<br/>
-  VAT: IT 12874930963<br/>
-  Tax code: 12874930963<br/>
-  REA: MI – 2714501<br/>
-  Share capital: €10,000.00 fully paid up<br/>
-  Registered office: Tower A, The Walk — Jumeirah Beach Residence, Dubai, United Arab Emirates
+  LILLOFIND is run by Alex Conti.
 </div>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Liability</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">LILLOFIND S.R.L. is not liable for any direct or indirect damages arising from use of the website or from temporary service interruption for maintenance.</p>
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">LILLOFIND is not liable for any direct or indirect damages arising from use of the website or from temporary service interruption for maintenance.</p>
 <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Governing Law and Jurisdiction</p>
-<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">These terms are governed by Italian law. Any dispute falls under the jurisdiction of the Court of Milan, unless otherwise provided by law in favor of the consumer.</p>
-<p style="font-size:12px;font-weight:600;margin-bottom:8px;">Online Dispute Resolution (ODR)</p>
-<p style="font-size:11px;color:var(--mid);">Under EU Regulation 524/2013, for disputes relating to online contracts you can use the European Commission's ODR platform: <strong>ec.europa.eu/consumers/odr</strong></p>` }
+<p style="font-size:11px;color:var(--mid);margin-bottom:16px;">These terms are governed by Italian law. Any dispute falls under the jurisdiction of the Court of Milan, unless otherwise provided by law in favor of the consumer.</p>` }
     },
   };
 
@@ -6591,7 +6577,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
   // ── ACCOUNT DELETE CONFIRM ───────────────────────────────
   window.confirmDeleteAccount=function(){
     if(confirm('⚠️ Sei sicuro? Tutti i tuoi LFPOINTS e dati verranno eliminati definitivamente.')){
-      showToast('Funzione non disponibile. Contatta support@lillofind.com');
+      showToast('Funzione non disponibile. Scrivici in <a href="/#/account/assistenza" style="color:inherit;font-weight:600">Assistenza</a>');
     }
   };
 

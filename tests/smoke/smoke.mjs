@@ -282,6 +282,10 @@ const AGENTE = [
   ['guida', "location.hash='#/guida'", "document.querySelectorAll('.gd li').length===7"],
   ['aiuto', "location.hash='#/aiuto/vietati'", "document.querySelector('#q-vietati').open"],
   ['affiliati', "location.hash='#/affiliati'", testo('Accedi')],
+  ['privacy', "location.hash='#/regole/privacy'", testo('Alex Conti') + '&&' + testo('DHL')],
+  ['cookie', "location.hash='#/regole/cookie'", testo('Solo quello che serve')],
+  ['termini', "location.hash='#/regole/termini'", testo('72 ore')],
+  ['recesso', "location.hash='#/regole/recesso'", testo('14 giorni')],
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
