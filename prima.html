@@ -5929,7 +5929,7 @@ window.wishIcon=function(on){return on?ic('heart-fill','ic-heart-on'):ic('heart'
       // Gate SOLO su allowlist email (autorevole anche nelle regole Firestore):
       // il campo isAdmin del documento utente è scrivibile dall'utente e non è
       // più affidabile per i permessi.
-      const ADMIN_EMAILS=['yishionvt@gmail.com'];
+      const ADMIN_EMAILS=['yishionvt@gmail.com','admin@lillofind.com'];
       const wasAdmin=window._isAdmin;
       window._isAdmin = !!(u && u.email && ADMIN_EMAILS.includes(u.email.trim().toLowerCase()));
       if(window._isAdmin!==wasAdmin){ try{renderShop();}catch(_){} try{renderHomeProds();}catch(_){} try{renderCarousel();}catch(_){} }
