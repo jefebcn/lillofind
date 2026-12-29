@@ -181,18 +181,68 @@ function r2(n) { return Math.round(n * 100) / 100; }
 // 8) prova pacco, inoltro, profilo, foto della richiesta
 {
   const m = mondo(), { db, mario, luca, capo } = m;
-  await nega(() => mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Felpa', quantita: 1, originale: true }), 'failed-precondition', 'inoltro spento senza indirizzo');
+  await nega(() => mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Felpa', quantita: 1, valore: 30, originale: true }), 'failed-precondition', 'inoltro spento senza indirizzo');
   await nega(() => mario({ azione: 'impostazioni', magazzino: 'x' }), 'permission-denied', 'il cliente non cambia il magazzino'); await capo({ azione: 'impostazioni', magazzino: 'Via Prova 1\nGuangzhou' });
   const io = await mario({ azione: 'miei' }); eq([io.magazzino, io.codice], ['Via Prova 1\nGuangzhou', 'LF-MARIO'], 'indirizzo e codice personale');
-  await nega(() => mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Borsa replica', quantita: 1, originale: true }), 'invalid-argument', 'niente copie nemmeno in inoltro');
-  const { id } = await mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Felpa', quantita: 1, originale: true }); await capo({ azione: 'arrivo', id, peso: 900, foto: [F] });
+  await nega(() => mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Borsa replica', quantita: 1, valore: 30, originale: true }), 'invalid-argument', 'niente copie nemmeno in inoltro');
+  const { id } = await mario({ azione: 'inoltro', codice: 'SF123456', nome: 'Felpa', quantita: 1, valore: 30, originale: true }); await capo({ azione: 'arrivo', id, peso: 900, foto: [F] });
   const p = await mario({ azione: 'pacco', ids: [id], indirizzo: ind, prova: true });
   await nega(() => mario({ azione: 'bonifico', tipo: 'pacco', ids: [p.id] }), 'failed-precondition', 'la prova non si paga ancora'); await nega(() => mario({ azione: 'provato', id: p.id, peso: 1 }), 'permission-denied', 'il peso lo scrive l\'agente');
   await capo({ azione: 'provato', id: p.id, peso: 1300 }); eq([db.D.agent_parcels[p.id].stato, db.D.agent_parcels[p.id].totale], ['dapagare', 17], 'prova pesata: prezzo vero'); await mario({ azione: 'annullaPacco', id: p.id }); eq(db.D.agent_orders[id].pacco, '', 'torna in magazzino');
   await mario({ azione: 'salvaProfilo', preferiti: [{ link: 'https://item.taobao.com/2', nome: 'Jeans' }, { negozioId: 'NG1', nome: 'Felpa' }], indirizzo: ind }); const pr = await mario({ azione: 'miei' }); eq([pr.preferiti.length, pr.indirizzo.cap, (await luca({ azione: 'miei' })).preferiti.length], [2, '47900', 0], 'preferiti e indirizzo del proprio account');
   await nega(() => mario({ azione: 'salvaProfilo', preferiti: [{ link: 'javascript:1', nome: 'x' }] }), 'invalid-argument', 'link pericoloso rifiutato');
   const x = await pronto(m, mario, { foto: [F, F] }); eq([db.D.agent_orders[x].fotoRichiesta, (await capo({ azione: 'foto', id: x })).richiesta.length], [2, 2], 'l\'agente vede le foto della richiesta');
-  await nega(() => pronto(m, mario, { foto: [F, F, F, F] }), 'invalid-argument', 'massimo 3 foto per articolo'); db.D.referrals = { a: { referrer: 'mario', referred: 'z' } }; eq(await mario({ azione: 'affiliati' }), { iscritti: 1 }, 'iscritti dal link');
+  await nega(() => pronto(m, mario, { foto: [F, F, F, F] }), 'invalid-argument', 'massimo 3 foto per articolo'); db.D.referrals = { a: { referrer: 'mario', referred: 'z' } }; eq((await mario({ azione: 'affiliati' })).iscritti, 1, 'iscritti dal link');
+}
+// 9) conguagli, scadenze, domande
+const dentro = async (m, id) => { await m.capo({ azione: 'comprato', id }); await m.capo({ azione: 'arrivo', id, peso: 900, foto: [F] }); };
+const salda = async (m, tipo, id) => { await m.mario({ azione: 'bonifico', tipo, ids: [id] }); await m.capo({ azione: 'ricevuto', tipo, id }); };
+{
+  const m = mondo(envPP), { db, mario, luca, capo } = m, O = (id) => db.D.agent_orders[id], P = (id) => db.D.agent_parcels[id];
+  const a = await pronto(m); await nega(() => capo({ azione: 'conguaglio', id: a, importo: 5, motivo: 'x' }), 'failed-precondition', 'conguaglio solo dopo il pagamento');
+  await salda(m, 'ordini', a); await nega(() => mario({ azione: 'conguaglio', id: a, importo: 5, motivo: 'x' }), 'permission-denied', 'il conguaglio lo chiede l\'agente');
+  await capo({ azione: 'conguaglio', id: a, importo: 4.5, motivo: 'Il venditore ha alzato il prezzo.' }); await nega(() => capo({ azione: 'comprato', id: a }), 'failed-precondition', 'non si compra finché non è saldato');
+  const u = (await mario({ azione: 'paga', tipo: 'ordini', ids: [a] })).url.split('/').pop(); eq(PP.o[u].purchase_units[0].amount.value, '4.50', 'si paga solo la differenza'); PP.esito = 'COMPLETED'; PP.o[u].status = 'APPROVED'; await mario({ azione: 'incassa', paypalId: u });
+  eq([O(a).stato, O(a).totale, O(a).merce], ['pagato', 35, 30.5], 'differenza saldata');
+  await capo({ azione: 'conguaglio', id: a, importo: 1, motivo: 'Ancora' }); await salda(m, 'ordini', a); eq(O(a).totale, 36, 'secondo conguaglio possibile');
+  const b = await pronto(m); await salda(m, 'ordini', b); await capo({ azione: 'conguaglio', id: b, importo: 9, motivo: 'x' }); await nega(() => luca({ azione: 'rifiutaConguaglio', id: b }), 'not-found', 'conguaglio di un altro');
+  await mario({ azione: 'rifiutaConguaglio', id: b }); await capo({ azione: 'rimborsato', tipo: 'ordini', id: b, dove: 'portafoglio' }); eq(db.D.agent_wallets.mario.saldo, 30.5, 'rifiutata: riavuto quanto pagato, non di più');
+  await dentro(m, a); const pk = await mario({ azione: 'pacco', ids: [a], indirizzo: ind }); eq(P(pk.id).totale, 12, '0,9 kg = 12 €'); await salda(m, 'pacco', pk.id);
+  eq(await capo({ azione: 'pesa', id: pk.id, peso: 1400, misure: [30, 30, 10] }), { ok: true, differenza: 5 }, 'pesa di più: 5 €'); await nega(() => capo({ azione: 'spedisci', id: pk.id, codice: 'JD0123456789' }), 'failed-precondition', 'non parte finché non è saldato');
+  await mario({ azione: 'pagaSaldo', tipo: 'pacco', ids: [pk.id] }); eq([P(pk.id).stato, P(pk.id).totale, db.D.agent_wallets.mario.saldo], ['chiuso', 17, 25.5], 'saldato dal portafoglio');
+  const v = await mario({ azione: 'transazioni' }); eq([v.transazioni.length, r2(v.transazioni.reduce((s, x) => s + x.importo, 0))], [6, -83.5], 'ogni pagamento è registrato'); eq((await luca({ azione: 'transazioni' })).transazioni.length, 0, 'transazioni solo proprie');
+  const c = await pronto(m); O(c).scade = 1; await nega(() => mario({ azione: 'bonifico', tipo: 'ordini', ids: [c] }), 'failed-precondition', 'prezzo scaduto dopo 72 ore'); await mario({ azione: 'rinnova', id: c }); eq(O(c).stato, 'richiesto', 'l\'agente rifà il prezzo');
+  await capo({ azione: 'domanda', id: c, testo: 'Va bene in blu?' }); await nega(() => luca({ azione: 'risposta', id: c, testo: 'no' }), 'not-found', 'domanda di un altro'); await mario({ azione: 'risposta', id: c, testo: 'Sì' }); eq(O(c).risposta, 'Sì', 'risposta salvata');
+}
+// 10) tariffe DHL per Paese, servizi, dogana, prova a pagamento
+{
+  const m = mondo(), { db, mario, capo } = m, P = (id) => db.D.agent_parcels[id];
+  await nega(() => capo({ azione: 'impostazioni', linee: [] }), 'invalid-argument', 'serve una tariffa'); await nega(() => capo({ azione: 'impostazioni', linee: [{ paesi: ['Italia'], base: 1, kg: 1, passo: 1, eur: 1 }] }), 'invalid-argument', 'Paese in due lettere');
+  await capo({ azione: 'impostazioni', prova: 3, deposito: 90, servizi: [{ nome: 'Rinforzo', prezzo: 2.5 }], linee: [{ paesi: ['it'], base: 12, kg: 1, passo: .5, eur: 5 }, { paesi: ['FR', 'DE'], base: 18, kg: 1, passo: 1, eur: 8, divisore: 5000 }] });
+  const k = JSON.parse(kv['agente:config']); eq([k.linee[0].paesi, k.deposito, k.servizi.length], [['IT'], 90, 1], 'impostazioni salvate');
+  const a = await pronto(m); await salda(m, 'ordini', a); await capo({ azione: 'comprato', id: a }); await capo({ azione: 'venditoreSpedito', id: a }); await capo({ azione: 'arrivo', id: a, peso: 900, foto: [F] });
+  const pk = (x) => mario({ azione: 'pacco', ids: [a], indirizzo: ind, ...x });
+  await nega(() => pk({ indirizzo: { ...ind, paese: 'US' } }), 'failed-precondition', 'Paese senza tariffa');
+  const { id } = await pk({ prova: true, servizi: [k.servizi[0].id, 'finto'], dichiarazione: [{ valore: 1 }], linea: 'gratis' });
+  eq([P(id).totale, P(id).extra, P(id).dichiarazione], [17.5, 5.5, [{ nome: art.nome, quantita: 2, valore: 26 }]], 'servizi e prova nel conto, dogana col valore vero');
+  eq('dichiarazione' in (await mario({ azione: 'miei' })).pacchi[0], false, 'la dogana la vede solo l\'agente');
+  await capo({ azione: 'provato', id, peso: 1000, misure: [40, 30, 25] }); eq(P(id).totale, 57.5, 'peso volumetrico: 5 kg'); await mario({ azione: 'annullaPacco', id }); eq((await pk({ indirizzo: { ...ind, paese: 'FR' } })).totale, 18, 'tariffa della Francia'); delete kv['agente:config'];
+}
+// 11) prelievi, assistenza, presenza, inviti, unboxing
+{
+  const m = mondo(), { db, mario, luca, capo } = m, sal = (u) => (db.D.agent_wallets[u] || { saldo: 0 }).saldo; db.D.agent_wallets = { mario: { saldo: 40, n: 0 } };
+  await nega(() => mario({ azione: 'preleva', importo: 20, iban: 'IT00X', intestatario: 'M' }), 'invalid-argument', 'IBAN sbagliato'); const IB = 'IT60 X054 2811 1010 0000 0123 456';
+  await nega(() => mario({ azione: 'preleva', importo: 41, iban: IB, intestatario: 'M' }), 'failed-precondition', 'non si preleva più del saldo'); eq(Object.keys(db.D.agent_withdrawals || {}).length, 0, 'nessuna richiesta senza soldi');
+  const { id } = await mario({ azione: 'preleva', importo: 25, iban: IB, intestatario: 'Mario' }); eq(sal('mario'), 15, 'soldi bloccati subito'); await nega(() => mario({ azione: 'prelievo', id, esito: 'no', motivo: 'x' }), 'permission-denied', 'il cliente non si riaccredita');
+  const q = await Promise.allSettled([1, 2].map(() => capo({ azione: 'prelievo', id, esito: 'no', motivo: 'IBAN chiuso' }))); eq([q.filter((x) => x.status === 'fulfilled').length, sal('mario')], [1, 40], 'prelievo rifiutato: soldi indietro una volta sola');
+  await mario({ azione: 'scrivi', testo: 'Ciao <b>' }); await nega(() => luca({ azione: 'rispondi', uid: 'mario', testo: 'x' }), 'permission-denied', 'solo l\'agente risponde'); await capo({ azione: 'rispondi', uid: 'mario', testo: 'Eccoci' });
+  eq((await mario({ azione: 'miei' })).risposta, true, 'nuova risposta segnalata'); eq((await mario({ azione: 'chat' })).messaggi.map((x) => x.da), ['cliente', 'agente'], 'conversazione'); eq([(await mario({ azione: 'miei' })).risposta, (await luca({ azione: 'chat' })).messaggi.length], [false, 0], 'letta, e solo la propria');
+  await mario({ azione: 'presenza' }); await nega(() => mario({ azione: 'presenza' }), 'failed-precondition', 'un punto al giorno'); eq(db.D.users.mario.lfpoints, 1, 'punto del giorno');
+  await capo({ azione: 'impostazioni', affiliati: 5, unboxing: 3 }); db.D.referrals = { r: { referrer: 'luca', referred: 'mario' } };
+  const a = await pronto(m); await salda(m, 'ordini', a); await dentro(m, a); const pk = await mario({ azione: 'pacco', ids: [a], indirizzo: ind }); await salda(m, 'pacco', pk.id); await capo({ azione: 'pesa', id: pk.id, peso: 900 }); await capo({ azione: 'spedisci', id: pk.id, codice: 'JD0123456789' });
+  await nega(() => mario({ azione: 'unboxing', id: pk.id, link: 'https://x.it/1' }), 'failed-precondition', 'unboxing solo dopo la consegna'); eq(sal('luca'), 0, 'commissione solo alla consegna'); await mario({ azione: 'consegnato', id: pk.id }); eq(sal('luca'), 0.6, '5% di 12 €');
+  await mario({ azione: 'unboxing', id: pk.id, link: 'https://x.it/1' }); await nega(() => mario({ azione: 'unboxing', id: pk.id, link: 'https://x.it/2' }), 'failed-precondition', 'un link per pacco'); await capo({ azione: 'valutaUnboxing', id: pk.id, esito: 'ok' }); eq(sal('mario'), 43, 'premio unboxing'); await nega(() => capo({ azione: 'valutaUnboxing', id: pk.id, esito: 'ok' }), 'failed-precondition', 'premio una volta sola');
+  await capo({ azione: 'impostazioni', ricariche: false }); await nega(() => mario({ azione: 'ricarica', importo: 50 }), 'failed-precondition', 'ricariche sospese');
 }
 console.log(`agente: ${pass} ok, ${fail} errori`);
 process.exit(fail ? 1 : 0);

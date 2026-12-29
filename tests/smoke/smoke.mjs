@@ -37,6 +37,7 @@ let agenteMod = null, agDb = null; const agKv = {}, agEnv = { ADMIN_EMAILS: '', 
 async function apiAgente(req, res) {
   const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (req.url === '/__w/agenteNegozio') return json(await agenteMod.negozio(agEnv));
+  if (req.url === '/__w/agenteConfig') return json(await agenteMod.configPubblica(agEnv));
   let b = ''; for await (const c of req) b += c;
   const { uid, data } = JSON.parse(b), token = { email: uid + '@x.it', email_verified: true, admin: uid === 'capo' };
   try { json({ result: await agenteMod.agente(data, { env: agEnv, db: agDb, ip: '1', auth: { uid, email: token.email, token } }) }); }
@@ -100,7 +101,7 @@ window.lfCallable=()=>async()=>({data:{}});
 const AGENTE_STUB = `
 let cb=()=>{}; const chi=u=>{window.__fb.auth.currentUser=u?{uid:u,email:u+'@x.it',displayName:u,isAnonymous:false}:null;cb(window.__fb.auth.currentUser);return{user:window.__fb.auth.currentUser}};
 window.__chi=chi;
-window.__fb={db:{},auth:{currentUser:null},doc:(d,n,i)=>({n,i}),getDoc:async()=>({exists:()=>true}),setDoc:async()=>{},serverTimestamp:()=>0,
+window.__fb={db:{},auth:{currentUser:null},doc:(d,n,i)=>({n,i}),getDoc:async()=>({exists:()=>true}),setDoc:async()=>{},updateDoc:async()=>{},addDoc:async()=>{},collection:()=>({}),updateProfile:async()=>{},sendPasswordResetEmail:async()=>{},serverTimestamp:()=>0,
   onAuthStateChanged:(a,f)=>{cb=f;setTimeout(()=>f(null),20)},signInWithEmailAndPassword:async(a,m,p)=>{if(p!=='segreta')throw Object.assign(new Error('x'),{code:'auth/invalid-credential'});return chi(m.split('@')[0])},signOut:async()=>chi(null)};
 window.LF_WORKER_BASE=location.origin+'/__w';
 window.lfCallable=()=>async(data)=>{const j=await(await fetch('/__w/agente',{method:'POST',body:JSON.stringify({uid:window.__fb.auth.currentUser.uid,data})})).json();if(j.error)throw Object.assign(new Error(j.error),{code:j.code});return{data:j.result}};
@@ -222,7 +223,14 @@ const AGENTE = [
   ['bonifico', clicca('[data-bon]'), testo('IE06 SUMU') + '&&' + testo('Aspettiamo il bonifico')],
   ['agente incassa', "__chi('capo');location.hash='#/gestione';setTimeout(()=>" + clicca('[data-gt=pagamenti]') + ',450)', testo('causale')],
   ['soldi ricevuti', clicca('[data-az^=ricevuto]'), testo('Nessun pagamento in attesa')],
-  ['agente compra', clicca('[data-gt=ordini]') + ';' + clicca('[data-az^=comprato]'), "!!document.querySelector('[data-f=arrivo]')"],
+  ['agente chiede la differenza', clicca('[data-gt=ordini]') + ";window.prompt=(m)=>/euro/.test(m)?'2,5':'Il venditore ha alzato il prezzo.';" + clicca('[data-con]'), testo('Nessun ordine da comprare')],
+  ['cliente vede la differenza', "__chi('mario');" + vai('account/ordini', clicca('[data-os=differenza]')), testo('Servono altri 2,50') + "&&!!document.querySelector('[data-az^=rifiutaConguaglio]')"],
+  ['paga la differenza', clicca('[data-bon]'), testo('Bonifico di 2,50')],
+  ['differenza ricevuta', "__chi('capo');" + vai('gestione', clicca('[data-gt=pagamenti]') + ';' + clicca('[data-az^=ricevuto]')), testo('Nessun pagamento in attesa')],
+  ['agente fa una domanda', clicca('[data-gt=ordini]') + ";window.prompt=()=>'Va bene in blu?';" + clicca('[data-dom]'), testo('Aspetti la risposta')],
+  ['cliente risponde', "__chi('mario');" + vai('account/ordini', clicca('[data-os=""]') + ';' + metti({ t: 'Va bene' }).replace("#v [name=t]", "#v [data-f=risposta] [name=t]") + inv('risposta')), "!document.querySelector('[data-f=risposta]')"],
+  ['agente compra', "__chi('capo');" + vai('gestione', clicca('[data-gt=ordini]') + ';' + clicca('[data-az^=comprato]')), "!!document.querySelector('[data-f=arrivo]')&&" + testo('Risposta: Va bene')],
+  ['venditore ha spedito', clicca('[data-az^=venditoreSpedito]'), testo('In viaggio verso il magazzino')],
   ['agente senza foto', metti({ g: '1600' }) + inv('arrivo'), testo('Carica almeno una foto')],
   ['agente riceve', "(async()=>{const c=document.createElement('canvas');c.width=c.height=60;const x=c.getContext('2d');x.fillStyle='#fc0';x.fillRect(0,0,60,60);const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));document.querySelector('[data-f=arrivo] [name=ph]').files=d.files;" + inv('arrivo') + '})()', testo('Nessun ordine da comprare')],
   ['magazzino', "__chi('mario');location.hash='#/account/magazzino'", testo('22,00') + "&&!!document.querySelector('.qc img')"],
@@ -234,6 +242,7 @@ const AGENTE = [
   ['pacco spedito', metti({ tr: 'JD0123456789' }) + inv('parte'), testo('Nessun pacco da spedire')],
   ['articolo nuovo', clicca('[data-gt=articoli]') + ';' + metti({ nome: 'Cappello di lana', eu: '12.5', g: '200', tg: 'Unica', url: 'https://detail.1688.com/segreto', ok: true }) + inv('nuovo'), testo('I tuoi articoli')],
   ['consegna', "__chi('mario');location.hash='#/account/pacchi';setTimeout(()=>" + clicca('[data-az^=consegnato]') + ',450)', testo('Consegnato') + '&&' + testo('JD0123456789') + '&&' + testo('5,00')],
+  ['ordine consegnato', vai('account/ordini'), testo('Consegnato')],
   ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length===1&&" + testo('12,50') + "&&!/segreto/.test(document.body.innerHTML)"],
   ['prodotto', clicca('.pc'), "!!document.querySelector('[data-f=neg]')"],
   ['ordine dal negozio', inv('neg') + ';setTimeout(()=>' + clicca('[data-ord]') + ',250)', "location.hash==='#/account/ordini'&&!!document.querySelector('[data-bon]')&&" + testo('12,50')],
@@ -243,15 +252,26 @@ const AGENTE = [
   ['ricarica', vai('account/portafoglio', metti({ im: '50' }) + inv('ricarica')), testo('Ricarica in attesa') + '&&' + testo('IE06 SUMU')],
   ['agente coupon', "__chi('capo');" + vai('gestione', clicca('[data-gt=coupon]') + ';' + metti({ co: 'ciao5', va: '5' }) + inv('ncoupon')), testo('CIAO5')],
   ['agente accredita', clicca('[data-gt=pagamenti]') + ';' + clicca('[data-az^=ricaricaArrivata]'), "!document.querySelector('[data-az^=ricaricaArrivata]')"],
-  ['agente magazzino', clicca('[data-gt=imp]') + ';' + metti({ ma: 'Via Prova 1' }) + inv('imp'), "document.querySelector('[name=ma]').value==='Via Prova 1'"],
+  ['agente impostazioni', clicca('[data-gt=imp]') + ';' + metti({ ma: 'Via Prova 1', deposito: '90', unboxing: '3', affiliati: '5' }) + "const n=document.querySelectorAll('[data-lin]')[1];n.querySelector('[name=paesi]').value='FR, DE';Object.entries({base:18,kg:1,passo:1,eur:8,tempi:'12 giorni'}).forEach(([k,v])=>n.querySelector('[name='+k+']').value=v);const r=document.querySelector('[data-ser]');r.querySelector('[name=nome]').value='Rinforzo';r.querySelector('[name=prezzo]').value='2.5';" + inv('imp'), "document.querySelector('[name=ma]').value==='Via Prova 1'&&document.querySelectorAll('[data-lin]').length===3&&document.querySelectorAll('[data-ser]').length===3"],
+  ['stima per la Francia', vai('stima', metti({ p: 'FR', g: '1500' }) + inv('stima')), testo('26,00') + '&&' + testo('DHL tracciata')],
   ['coupon', "__chi('mario');" + vai('account/coupon'), testo('CIAO5') + '&&' + testo('5,00')],
   ['paga dal portafoglio', vai('account/ordini', clicca('[data-sal]')), testo('Pagato, lo stiamo comprando')],
   ['portafoglio', vai('account/portafoglio'), testo('37,50') + '&&' + testo('Ricarica RC')],
   ['punti', vai('account/punti'), testo('Trasforma i punti')],
+  ['punto del giorno', vai('account', clicca('[data-gio]')), testo('Punto di oggi preso') + '&&' + testo('Livello')],
+  ['transazioni', vai('account/transazioni'), testo('Differenza') + '&&' + testo('bonifico')],
+  ['prelievo', vai('account/portafoglio', "document.querySelector('#v details').open=true;" + metti({ im: '10', nt: 'Mario Rossi', ib: 'IT60X0542811101000000123456' }).replaceAll('#v [name=', '#v [data-f=preleva] [name=') + inv('preleva')), testo('27,50')],
+  ['assistenza', vai('account/assistenza', metti({ t: 'Quando arriva?' }) + inv('scrivi')), testo('Quando arriva?')],
+  ['unboxing', vai('account/unboxing', metti({ t: 'https://example.com/video' }) + inv('unboxing')), testo('Lo stiamo guardando')],
+  ['profilo', vai('account/profilo', metti({ nome: 'Mario' }) + inv('profilo')), "!!document.querySelector('[data-cpw]')"],
+  ['agente risponde', "__chi('capo');" + vai('gestione', clicca('[data-gt=chat]') + ';' + metti({ t: 'Domani.' }) + inv('rispondi')), "/Domani\\./.test(document.getElementById('v').textContent)&&!/Da leggere/.test(document.getElementById('v').textContent)"],
+  ['agente prelievo', clicca('[data-gt=resi]') + ';' + clicca('[data-az^=prelievo]'), "!document.querySelector('[data-az^=prelievo]')"],
+  ['agente unboxing', clicca('[data-gt=unb]') + ';' + clicca('[data-az^=valutaUnboxing]'), testo('Nessun unboxing da controllare')],
+  ['cliente legge la risposta', "__chi('mario');" + vai('account/assistenza'), testo('Domani.')],
   ['prova pacco', vai('account/prova'), testo('Nessuna prova in corso')],
   ['magazzino vuoto', vai('account/magazzino'), "document.querySelectorAll('.str li').length===5"],
   ['inoltro attivo', vai('inoltro'), testo('Via Prova 1') + '&&' + testo('LF-MARIO')],
-  ['pacco inoltrato', metti({ tr: 'SF1234567', nome: 'Felpa grigia', ok: true }) + inv('inoltro'), "location.hash==='#/account/ordini'&&" + testo('Felpa grigia')],
+  ['pacco inoltrato', metti({ tr: 'SF1234567', nome: 'Felpa grigia', va: '30', ok: true }) + inv('inoltro'), "location.hash==='#/account/ordini'&&" + testo('Felpa grigia')],
   ['affiliati miei', vai('affiliati'), testo('Iscritti dal tuo link')],
   ['esci', "__chi(null)", "!document.querySelector('.am')"],
   ['inoltro', "location.hash='#/inoltro'", testo('Ti serve un account')],
