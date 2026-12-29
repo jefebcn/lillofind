@@ -9,7 +9,7 @@ Aggiornato: 2026-12-29 · il nuovo LILLOFIND (agente d'acquisto) è la home
 - Acquisto (PR #393): taglia e colore si scelgono nella scheda prodotto e l'articolo va subito nel carrello; il carrello scrive taglia e colore.
 - Spedizione di gruppo e LF Vault tolti dal sito (vault.html → redirect alla home in firebase.json).
 - Home accorciata, con barra di ricerca in cima (suggerimenti + Invio porta allo shop): apertura, categorie, ultimi arrivi, scelti per te, marchi, LFPoints, garanzie (+ visti di recente e recensioni se ci sono). Pubblicazione Instagram ferma (scelta di Alex).
-- Accesso admin: admin@lillofind.com ha il permesso admin (workflow «Accesso admin», PR #391). Negli ordini admin ogni articolo mostra Taglia e Colore (PR #397).
+- Accesso admin: solo con l'account Google di Alex (workflow «Accesso admin»); admin@lillofind.com non è più admin, non rimetterlo. Negli ordini admin ogni articolo mostra Taglia e Colore (PR #397).
 - Banner «Scarica l'app FantaTitano» sotto il logo → fantatitano.site/link. Apertura con 4 foto generate in Figma (file «LILLOFIND – immagini sito») + look1, in WebP; card prodotto in Yupoo «small» (PR #398).
 
 ## Aperto / in corso
