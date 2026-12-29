@@ -19,6 +19,11 @@ Aggiornato: 2026-12-29 · anteprima del nuovo LILLOFIND come agente d'acquisto
 - Negozio: vuoto finché Alex non aggiunge articoli dal pannello. Le copie di marchi non vi passano (catalogo di prima: 7.222 articoli da fornitori «reps», anche i «senza marca» hanno cartellini Arc'teryx, Purple, Polo). Il server le rifiuta e il prezzo parte solo dopo la conferma «non è una copia».
 - Niente «dalla Cina» nei testi, tranne la FAQ su dogana e tasse. Colori: nero, oro acceso #ffc400, bianco. Immagini `assets/ag-*` da Higgsfield.
 - «Workers Builds» di Cloudflare è rosso dal 21/12 (problema dell'account): il Worker si pubblica comunque da GitHub Actions. Serve lo screenshot dell'errore da Alex.
+- Restyling, chiesto da Alex: «semplifica molte zone», soprattutto su PC. Fatti colori, scheda prodotto, carrello e menu PC.
+- Da fare: meno finestre all'arrivo (benvenuto + cookie), pannello admin più semplice.
+- Alex ha detto basta immagini nuove: non generarne altre senza che lo chieda.
+- Bot Telegram (passo 2 della ricerca per foto): aspetta il secret `TELEGRAM_BOT_TOKEN` nel Worker.
+- `SICUREZZA.md` «Da fare dopo il merge», punti 1-6: da verificare con Alex.
 
 ## Prossimo passo consigliato
 - Chiedere ad Alex com'è la home nuova; poi finestre all'arrivo o pannello admin.
