@@ -93,6 +93,13 @@ async function crea(data, ctx) {
       const p = s.data();
       if (!p.taglie.includes(base.taglia) || (p.colori.length && !p.colori.includes(base.colore))) no('Scegli taglia e colore tra quelli disponibili.');
       docs.push({ ...base, nome: p.nome, link: p.link || '', negozioId: a.negozioId, peso: p.peso, stato: 'preventivo', totale: r2(p.prezzo * base.quantita), merce: r2(p.prezzo * base.quantita), commissione: 0, consegna: 0, scade: Date.now() + TRE_GIORNI });
+    } else if (a.cerca === true) {
+      // «Trovalo per me»: descrizione, foto o link di un sito qualsiasi. L'articolo lo trova l'agente.
+      const nome = testo(a.nome, 120), link = linkSicuro(a.link), f = foto(a.foto, 3); nf += f.length;
+      if (!nome) no('Scrivi cosa cerchi.'); if (nf > 12) no('Troppe foto in una richiesta sola: massimo 12.');
+      if (sembraCopia(nome, base.note, link)) no(NOCOPIE);
+      docs.push({ ...base, nome, link, cerca: true, budget: a.budget ? r2(num(a.budget, 1, 20000, 'Controlla quanto vuoi spendere.')) : 0, stato: 'richiesto' });
+      if (f.length) { docs[docs.length - 1].fotoRichiesta = f.length; figure[docs.length - 1] = f; }
     } else {
       const nome = testo(a.nome, 120), link = linkSicuro(a.link);
       if (!nome || !link) no('Ogni articolo ha bisogno di nome e link.');
@@ -104,11 +111,12 @@ async function crea(data, ctx) {
   }
   const out = docs.map((d) => ({ collection: 'agent_orders', id: nuovoId('LF'), fields: d, mustNotExist: true }));
   await ctx.db.createAtomic([...out, ...out.flatMap((o, i) => (figure[i] ? [{ collection: 'agent_photos', id: o.id, fields: { uid: ctx.auth.uid, richiesta: figure[i], foto: [] } }] : []))]);
-  await allAgente(ctx, 'Nuova richiesta: ' + out.length + (out.length === 1 ? ' articolo' : ' articoli'), docs.map((d) => d.nome + ' ×' + d.quantita).join(', '));
+  await allAgente(ctx, docs.every((d) => d.cerca) ? 'Un cliente cerca un prodotto' : 'Nuova richiesta: ' + out.length + (out.length === 1 ? ' articolo' : ' articoli'), docs.map((d) => d.nome + ' ×' + d.quantita).join(', '));
   return { ids: out.map((x) => x.id) };
 }
 
-const perCliente = ({ uid, dichiarazione, ...d }) => (d.negozioId ? { ...d, link: '' } : d); // il fornitore del Negozio resta privato
+// dove l'agente ha trovato l'articolo resta privato, come il fornitore del Negozio
+const perCliente = ({ uid, dichiarazione, trovato, ...d }) => (d.negozioId ? { ...d, link: '' } : d); // il fornitore del Negozio resta privato
 async function miei(_d, ctx) {
   const w = { where: [['uid', '==', ctx.auth.uid]], limit: 300 };
   const [o, p, u, b, pr, c, ch, gi] = await Promise.all([ctx.db.runQuery('agent_orders', w), ctx.db.runQuery('agent_parcels', w), ctx.db.getDoc('users', ctx.auth.uid), ctx.db.getDoc('agent_wallets', ctx.auth.uid), ctx.db.getDoc('agent_profiles', ctx.auth.uid), config(ctx.env), ctx.db.getDoc('agent_chat', ctx.auth.uid), ctx.db.getDoc('agent_giorni', ctx.auth.uid)]);
@@ -118,10 +126,10 @@ async function miei(_d, ctx) {
     magazzino: c.magazzino || '', codice: 'LF-' + ctx.auth.uid.slice(0, 6).toUpperCase(), paypal: paypalEnabled(ctx.env), agente: isAdminToken(ctx.auth.token, ctx.env) };
 }
 async function fotoDi(data, ctx) {
-  await leggi(ctx, 'agent_orders', data.id, !isAdminToken(ctx.auth.token, ctx.env));
-  const s = await ctx.db.getDoc('agent_photos', data.id);
+  const d = await leggi(ctx, 'agent_orders', data.id, !isAdminToken(ctx.auth.token, ctx.env));
+  const [s, p] = await Promise.all([ctx.db.getDoc('agent_photos', data.id), d.proposta ? ctx.db.getDoc('agent_photos', 'P' + data.id) : { exists: false }]);
   const f = s.exists ? s.data() : {};
-  return { foto: f.foto || [], richiesta: f.richiesta || [] };
+  return { foto: f.foto || [], richiesta: f.richiesta || [], proposta: p.exists ? p.data().foto : [] };
 }
 async function annulla(data, ctx) {
   const d = await leggi(ctx, 'agent_orders', data.id, true);
@@ -380,9 +388,18 @@ async function preventivo(data, ctx) {
   stato(d, 'richiesto', 'preventivo');
   if (d.metodo) no('Il cliente ha già scelto il bonifico con il prezzo di prima.', 'failed-precondition');
   if (data.originale !== true) no('Conferma di aver controllato che non è una copia.');
+  const extra = {};
+  if (d.cerca) {
+    // il cliente non ha visto l'articolo: servono una foto e il link dove si compra
+    const f = foto(data.foto, 1); extra.trovato = linkSicuro(data.link || d.trovato); extra.nome = testo(data.nome, 120) || d.nome; extra.proposta = true;
+    if (!extra.trovato) no('Incolla il link dove si compra: lo vedi solo tu.');
+    if (!f.length && !d.proposta) no('Aggiungi una foto dell\'articolo trovato: il cliente decide guardandola.');
+    if (sembraCopia(extra.nome, extra.trovato)) no(NOCOPIE);
+    if (f.length) await ctx.db.setDoc('agent_photos', 'P' + d.id, { uid: d.uid, foto: f });
+  }
   const merce = r2(num(data.merce, 0.01, 50000, 'Scrivi il prezzo della merce.')), commissione = r2(num(data.commissione || 0, 0, 50000, 'Controlla la commissione.')), consegna = r2(num(data.consegna || 0, 0, 5000, 'Controlla la consegna.'));
-  const r = await cambia(ctx, 'agent_orders', d, { stato: 'preventivo', merce, commissione, consegna, totale: Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))), notaAgente: testo(data.nota, 300), scade: Date.now() + TRE_GIORNI, domanda: '', risposta: '' });
-  await alCliente(ctx, d, 'Il prezzo del tuo articolo è pronto', d.nome + ': €' + Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))).toFixed(2) + '. Hai 72 ore per pagarlo, poi lo compriamo.', 'ordini');
+  const r = await cambia(ctx, 'agent_orders', d, { ...extra, stato: 'preventivo', merce, commissione, consegna, totale: Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))), notaAgente: testo(data.nota, 300), scade: Date.now() + TRE_GIORNI, domanda: '', risposta: '' });
+  await alCliente(ctx, d, d.cerca ? 'Abbiamo trovato quello che cerchi' : 'Il prezzo del tuo articolo è pronto', (extra.nome || d.nome) + ': €' + Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))).toFixed(2) + '. Hai 72 ore per pagarlo, poi lo compriamo.', 'ordini');
   return r;
 }
 async function rifiuta(data, ctx) {

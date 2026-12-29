@@ -244,5 +244,19 @@ const salda = async (m, tipo, id) => { await m.mario({ azione: 'bonifico', tipo,
   await mario({ azione: 'unboxing', id: pk.id, link: 'https://x.it/1' }); await nega(() => mario({ azione: 'unboxing', id: pk.id, link: 'https://x.it/2' }), 'failed-precondition', 'un link per pacco'); await capo({ azione: 'valutaUnboxing', id: pk.id, esito: 'ok' }); eq(sal('mario'), 43, 'premio unboxing'); await nega(() => capo({ azione: 'valutaUnboxing', id: pk.id, esito: 'ok' }), 'failed-precondition', 'premio una volta sola');
   await capo({ azione: 'impostazioni', ricariche: false }); await nega(() => mario({ azione: 'ricarica', importo: 50 }), 'failed-precondition', 'ricariche sospese');
 }
+// 12) «trovalo per me»: descrizione, foto o link di un sito qualsiasi
+{
+  const m = mondo(), { db, mario, luca, capo } = m, O = (id) => db.D.agent_orders[id], C = (x) => mario({ azione: 'crea', articoli: [{ cerca: true, nome: 'Giacca in lana verde', quantita: 1, ...x }] });
+  await nega(() => C({ nome: '' }), 'invalid-argument', 'serve una descrizione'); await nega(() => C({ nome: 'Scarpe replica 1:1' }), 'invalid-argument', 'niente copie nemmeno su richiesta'); await nega(() => C({ link: 'javascript:alert(1)' }), 'invalid-argument', 'link sicuro');
+  const [id] = (await C({ link: 'https://www.zalando.it/x', budget: 60, foto: [F], prezzoCny: 1, stato: 'pagato', trovato: 'https://x.it' })).ids;
+  eq([O(id).stato, O(id).cerca, O(id).budget, O(id).trovato, O(id).fotoRichiesta], ['richiesto', true, 60, undefined, 1], 'richiesta senza prezzo'); eq((await C({})).ids.length, 1, 'basta la descrizione');
+  await nega(() => mario({ azione: 'bonifico', tipo: 'ordini', ids: [id] }), 'failed-precondition', 'non si paga prima del prezzo');
+  const P = (x) => capo({ azione: 'preventivo', id, merce: 40, commissione: 5, originale: true, link: 'https://item.taobao.com/9', nome: 'Giacca lana verde bosco', foto: [F], ...x });
+  await nega(() => P({ link: '' }), 'invalid-argument', 'l\'agente dice dove si compra'); await nega(() => P({ foto: [] }), 'invalid-argument', 'serve la foto del trovato'); await nega(() => P({ originale: false }), 'invalid-argument', 'controllo copie anche qui'); eq(O(id).stato, 'richiesto', 'nessun passo a metà');
+  await P(); const v = (await mario({ azione: 'miei' })).ordini.find((x) => x.id === id); eq([v.totale, v.nome, v.proposta, 'trovato' in v], [45, 'Giacca lana verde bosco', true, false], 'il cliente vede prezzo e foto, non il fornitore');
+  eq((await mario({ azione: 'foto', id })).proposta.length, 1, 'foto della proposta'); await nega(() => luca({ azione: 'foto', id }), 'not-found', 'proposta di un altro'); eq((await capo({ azione: 'tutti' })).ordini.find((x) => x.id === id).trovato, 'https://item.taobao.com/9', 'l\'agente ritrova il link');
+  O(id).scade = 1; await mario({ azione: 'rinnova', id }); await P({ foto: [], link: '', merce: 42 }); eq([O(id).totale, O(id).trovato], [47, 'https://item.taobao.com/9'], 'prezzo rifatto senza ricaricare foto e link');
+  await salda(m, 'ordini', id); await dentro(m, id); eq(O(id).stato, 'magazzino', 'poi segue la strada degli altri');
+}
 console.log(`agente: ${pass} ok, ${fail} errori`);
 process.exit(fail ? 1 : 0);
