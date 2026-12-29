@@ -10,6 +10,9 @@
 //   agent_orders/{id}   un articolo      agent_photos/{id}  foto di controllo
 //   agent_parcels/{id}  un pacco         agent_shop/{id}    articoli Negozio
 //   agent_locks/{id}    "una volta sola" agent_payments/{id} PayPal in corso
+//   agent_wallets/{uid} saldo            agent_moves/{uid_n} movimenti
+//   agent_topups/{id}   ricariche        agent_coupons/{CODICE} sconti
+//   agent_profiles/{uid} preferiti e indirizzo
 // ════════════════════════════════════════════════════════════════
 import { HttpsError } from '../lib/errors.js';
 import { isAdminToken } from '../lib/auth.js';
@@ -17,8 +20,9 @@ import { limita } from '../lib/limiti.js';
 import { getShippingCost } from '../lib/shipping.js';
 import { paypalEnabled, ppCreateOrder, ppGetOrder, ppCapture, ppSummary } from '../lib/paypal.js';
 import { emailShell, escHtml, NOTIFY_EMAIL } from './checkout.js';
+import { REWARDS } from './loyalty.js';
 
-const KV_NEGOZIO = 'agente:negozio';
+const KV_NEGOZIO = 'agente:negozio', KV_CONFIG = 'agente:config';
 const r2 = (n) => Math.round(n * 100) / 100;
 const no = (msg, code = 'invalid-argument') => { throw new HttpsError(code, msg); };
 const testo = (v, max) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -40,6 +44,13 @@ function foto(l, max) {
   if (a.length > max || a.some((f) => typeof f !== 'string' || f.length > 160000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f))) no('Foto non valide: massimo ' + max + ', in JPG o PNG.');
   return a;
 }
+
+function indirizzo(v) {
+  const i = v || {}, ind = { nome: testo(i.nome, 90), via: testo(i.via, 120), cap: testo(i.cap, 5), citta: testo(i.citta, 60), provincia: testo(i.provincia, 40), telefono: testo(i.telefono, 25) };
+  if (Object.values(ind).some((x) => !x) || !/^\d{5}$/.test(ind.cap)) no('Controlla l\'indirizzo: servono tutti i campi e un CAP di 5 cifre.');
+  return ind;
+}
+const config = async (env) => (env.CATALOG ? await env.CATALOG.get(KV_CONFIG, 'json').catch(() => null) : null) || {};
 
 async function manda(ctx, a, oggetto, html) {
   if (!ctx.env.RESEND_API_KEY || !a) return;
@@ -70,7 +81,7 @@ async function crea(data, ctx) {
   if (!l.length || l.length > 20) no('Aggiungi da 1 a 20 articoli.');
   await limita(ctx.db, 'agente_u_' + ctx.auth.uid, 15, 3600, 'Hai inviato troppe richieste: riprova tra un\'ora.');
   await limita(ctx.db, 'agente_ip_' + ctx.ip, 40, 3600, 'Troppe richieste da questa rete: riprova tra un\'ora.');
-  const docs = [];
+  const docs = [], figure = []; let nf = 0;
   for (const a of l) {
     const base = { uid: ctx.auth.uid, email: String(ctx.auth.email || ''), quantita: Math.trunc(num(a.quantita, 1, 99, 'La quantità va da 1 a 99.')),
       taglia: testo(a.taglia, 30), colore: testo(a.colore, 40), note: testo(a.note, 500), creato: Date.now(), aggiornato: Date.now() };
@@ -85,10 +96,12 @@ async function crea(data, ctx) {
       if (!nome || !link) no('Ogni articolo ha bisogno di nome e link.');
       if (sembraCopia(nome, base.note, link)) no(NOCOPIE);
       docs.push({ ...base, nome, link, prezzoCny: num(a.prezzoCny, 0.01, 200000, 'Controlla il prezzo in yuan.'), stato: 'richiesto' });
+      const f = foto(a.foto, 3); nf += f.length; if (nf > 12) no('Troppe foto in una richiesta sola: massimo 12.');
+      if (f.length) { docs[docs.length - 1].fotoRichiesta = f.length; figure[docs.length - 1] = f; }
     }
   }
   const out = docs.map((d) => ({ collection: 'agent_orders', id: nuovoId('LF'), fields: d, mustNotExist: true }));
-  await ctx.db.createAtomic(out);
+  await ctx.db.createAtomic([...out, ...out.flatMap((o, i) => (figure[i] ? [{ collection: 'agent_photos', id: o.id, fields: { uid: ctx.auth.uid, richiesta: figure[i], foto: [] } }] : []))]);
   await allAgente(ctx, 'Nuova richiesta: ' + out.length + (out.length === 1 ? ' articolo' : ' articoli'), docs.map((d) => d.nome + ' ×' + d.quantita).join(', '));
   return { ids: out.map((x) => x.id) };
 }
@@ -96,19 +109,22 @@ async function crea(data, ctx) {
 const perCliente = ({ uid, ...d }) => (d.negozioId ? { ...d, link: '' } : d); // il fornitore del Negozio resta privato
 async function miei(_d, ctx) {
   const w = { where: [['uid', '==', ctx.auth.uid]], limit: 300 };
-  const [o, p, u] = await Promise.all([ctx.db.runQuery('agent_orders', w), ctx.db.runQuery('agent_parcels', w), ctx.db.getDoc('users', ctx.auth.uid)]);
+  const [o, p, u, b, pr, c] = await Promise.all([ctx.db.runQuery('agent_orders', w), ctx.db.runQuery('agent_parcels', w), ctx.db.getDoc('users', ctx.auth.uid), ctx.db.getDoc('agent_wallets', ctx.auth.uid), ctx.db.getDoc('agent_profiles', ctx.auth.uid), config(ctx.env)]);
   const rec = (a, b) => (b.creato || 0) - (a.creato || 0), ud = u.exists ? u.data() : {};
-  return { ordini: o.map(perCliente).sort(rec), pacchi: p.map(perCliente).sort(rec), punti: Number(ud.lfpoints) || 0, paypal: paypalEnabled(ctx.env), agente: isAdminToken(ctx.auth.token, ctx.env) };
+  return { ordini: o.map(perCliente).sort(rec), pacchi: p.map(perCliente).sort(rec), punti: Number(ud.lfpoints) || 0, saldo: b.exists ? b.data().saldo : 0, preferiti: (pr.exists && pr.data().preferiti) || [], indirizzo: (pr.exists && pr.data().indirizzo) || null,
+    magazzino: c.magazzino || '', codice: 'LF-' + ctx.auth.uid.slice(0, 6).toUpperCase(), paypal: paypalEnabled(ctx.env), agente: isAdminToken(ctx.auth.token, ctx.env) };
 }
 async function fotoDi(data, ctx) {
   await leggi(ctx, 'agent_orders', data.id, !isAdminToken(ctx.auth.token, ctx.env));
   const s = await ctx.db.getDoc('agent_photos', data.id);
-  return { foto: s.exists ? s.data().foto || [] : [] };
+  const f = s.exists ? s.data() : {};
+  return { foto: f.foto || [], richiesta: f.richiesta || [] };
 }
 async function annulla(data, ctx) {
   const d = await leggi(ctx, 'agent_orders', data.id, true);
   stato(d, 'richiesto', 'preventivo');
   if (d.metodo) no('Hai già indicato il bonifico: scrivici per annullare.', 'failed-precondition');
+  if (d.coupon) await ctx.db.deleteDoc('agent_locks', 'coupon_' + d.coupon + '_' + d.uid);
   return cambia(ctx, 'agent_orders', d, { stato: 'annullato' });
 }
 async function reso(data, ctx) {
@@ -123,26 +139,27 @@ async function reso(data, ctx) {
 async function pacco(data, ctx) {
   const ids = [...new Set(Array.isArray(data.ids) ? data.ids : [])];
   if (!ids.length || ids.length > 30) no('Scegli gli articoli da spedire.');
-  const i = data.indirizzo || {}, ind = { nome: testo(i.nome, 90), via: testo(i.via, 120), cap: testo(i.cap, 5), citta: testo(i.citta, 60), provincia: testo(i.provincia, 40), telefono: testo(i.telefono, 25) };
-  if (Object.values(ind).some((x) => !x) || !/^\d{5}$/.test(ind.cap)) no('Controlla l\'indirizzo: servono tutti i campi e un CAP di 5 cifre.');
+  const ind = indirizzo(data.indirizzo), prova = data.prova === true;
   const l = [];
   for (const id of ids) { const d = await leggi(ctx, 'agent_orders', id, true); stato(d, 'magazzino'); if (d.pacco) no('«' + d.nome + '» è già in un pacco.', 'failed-precondition'); l.push(d); }
   const peso = l.reduce((s, d) => s + d.pesoReale, 0), id = nuovoId('PK');
   const fields = { uid: ctx.auth.uid, email: String(ctx.auth.email || ''), ordini: ids, nomi: l.map((d) => d.nome + ' ×' + d.quantita), peso, totale: getShippingCost(peso / 1000),
-    note: testo(data.note, 400), indirizzo: ind, stato: 'dapagare', creato: Date.now(), aggiornato: Date.now() };
+    note: testo(data.note, 400), indirizzo: ind, stato: prova ? 'prova' : 'dapagare', creato: Date.now(), aggiornato: Date.now() };
   // il blocco impedisce che due richieste insieme mettano lo stesso articolo in due pacchi
   try { await ctx.db.createAtomic([{ collection: 'agent_parcels', id, fields, mustNotExist: true }, ...ids.map((x) => ({ collection: 'agent_locks', id: 'pacco_' + x, fields: { pacco: id }, mustNotExist: true }))]); }
   catch (e) { if (e.code === 'already-exists') no('Uno degli articoli è già in un altro pacco.', 'failed-precondition'); throw e; }
   await ctx.db.commitUpdates(ids.map((x) => ({ collection: 'agent_orders', id: x, fields: { pacco: id } })));
+  if (prova) await allAgente(ctx, 'Prova pacco richiesta: ' + id, fields.nomi.join(', '));
   return { id, totale: fields.totale };
 }
 async function annullaPacco(data, ctx) {
   const p = await leggi(ctx, 'agent_parcels', data.id, true);
-  stato(p, 'dapagare');
+  stato(p, 'dapagare', 'prova');
   if (p.metodo) no('Hai già indicato il bonifico: scrivici per annullare.', 'failed-precondition');
   const r = await cambia(ctx, 'agent_parcels', p, { stato: 'annullato' });
   await ctx.db.commitUpdates(p.ordini.map((x) => ({ collection: 'agent_orders', id: x, fields: { pacco: '' } })));
   for (const x of p.ordini) await ctx.db.deleteDoc('agent_locks', 'pacco_' + x);
+  if (p.coupon) await ctx.db.deleteDoc('agent_locks', 'coupon_' + p.coupon + '_' + p.uid);
   return r;
 }
 async function consegnato(data, ctx) {
@@ -224,11 +241,119 @@ async function incassa(data, ctx) {
   return { ok: true, tipo: p.tipo };
 }
 
+// ── Portafoglio ─────────────────────────────────────────────────
+// Ogni movimento ha un numero progressivo che non può esistere due volte: se
+// due richieste leggono lo stesso saldo, una sola passa e l'altra rilegge.
+// `blocchi` entrano nello stesso commit: soldi e "già fatto" vanno insieme.
+async function muovi(ctx, uid, importo, frase, blocchi = []) {
+  for (let t = 0; t < 5; t++) {
+    const s = await ctx.db.getDoc('agent_wallets', uid), d = s.exists ? s.data() : { saldo: 0, n: 0 };
+    const saldo = r2(d.saldo + importo), n = d.n + 1;
+    if (saldo < 0) no('Il saldo non basta: ricarica o scegli un altro pagamento.', 'failed-precondition');
+    try {
+      await ctx.db.createAtomic([{ collection: 'agent_wallets', id: uid, fields: { saldo, n } },
+        { collection: 'agent_moves', id: uid + '_' + n, fields: { uid, importo, saldo, testo: frase, creato: Date.now() }, mustNotExist: true },
+        ...blocchi.map((id) => ({ collection: 'agent_locks', id, fields: { portafoglio: true }, mustNotExist: true }))]);
+      return saldo;
+    } catch (e) {
+      if (e.code !== 'already-exists') throw e;
+      if ((await ctx.db.getMany('agent_locks', blocchi.length ? blocchi : ['_'])).some((x) => x.exists)) no('Questo passaggio è già stato fatto: aggiorna la pagina.', 'failed-precondition');
+    }
+  }
+  return no('Troppe operazioni insieme: riprova tra un momento.', 'unavailable');
+}
+async function portafoglio(_d, ctx) {
+  const w = { where: [['uid', '==', ctx.auth.uid]], limit: 200 };
+  const [m, t] = await Promise.all([ctx.db.runQuery('agent_moves', w), ctx.db.runQuery('agent_topups', w)]);
+  return { movimenti: m.map(({ uid, ...x }) => x).sort((a, b) => b.creato - a.creato), ricariche: t.filter((x) => x.stato === 'attesa').map(({ uid, ...x }) => x) };
+}
+async function ricarica(data, ctx) {
+  const importo = r2(num(data.importo, 10, 500, 'Puoi ricaricare da 10 a 500 €.')), id = nuovoId('RC');
+  await limita(ctx.db, 'agente_ric_' + ctx.auth.uid, 5, 86400, 'Hai già chiesto 5 ricariche oggi.');
+  await ctx.db.setDoc('agent_topups', id, { uid: ctx.auth.uid, email: String(ctx.auth.email || ''), importo, stato: 'attesa', creato: Date.now() });
+  await allAgente(ctx, 'Ricarica in arrivo: €' + importo.toFixed(2), 'Causale ' + id + ' da ' + (ctx.auth.email || 'cliente'));
+  return { id, importo };
+}
+async function annullaRicarica(data, ctx) {
+  const t = await leggi(ctx, 'agent_topups', data.id, true); stato(t, 'attesa');
+  return cambia(ctx, 'agent_topups', t, { stato: 'annullata' });
+}
+async function pagaSaldo(data, ctx) {
+  const { l, totale } = await daPagare(data.tipo, data.ids, ctx, ctx.auth.uid);
+  if (l.some((d) => d.metodo)) no('Hai già scelto un altro pagamento per questo ordine: scrivici per cambiarlo.', 'failed-precondition');
+  const lock = l.map((d) => 'paga_' + d.id), presi = await ctx.db.getMany('agent_locks', lock);
+  // già scalato ma interrotto prima di segnarlo: si completa senza riprendere i soldi
+  if (!presi.every((x) => x.exists && x.data().portafoglio === true)) await muovi(ctx, ctx.auth.uid, -totale, (data.tipo === 'pacco' ? 'Spedizione ' : 'Ordine ') + l.map((d) => d.id).join(', '), lock);
+  await segnaPagati(data.tipo, l, 'portafoglio', ctx);
+  await allAgente(ctx, 'Pagato dal portafoglio: €' + totale.toFixed(2), l.map((d) => d.id).join(', '));
+  return { ok: true };
+}
+
+// ── Coupon e punti ──────────────────────────────────────────────
+const valido = (c) => !c.scade || c.scade > Date.now();
+async function coupon(_d, ctx) {
+  const [m, p] = await Promise.all([ctx.db.runQuery('agent_coupons', { where: [['uid', '==', ctx.auth.uid]], limit: 50 }), ctx.db.runQuery('agent_coupons', { where: [['pubblico', '==', true]], limit: 50 })]);
+  const l = [...m, ...p].filter(valido), u = l.length ? await ctx.db.getMany('agent_locks', l.map((c) => 'coupon_' + c.id + '_' + ctx.auth.uid)) : [];
+  const pr = await ctx.db.getDoc('agent_locks', 'premio_' + ctx.auth.uid), us = await ctx.db.getDoc('users', ctx.auth.uid), ud = us.exists ? us.data() : {};
+  return { coupon: l.map(({ uid, ...c }, i) => ({ ...c, usato: u[i].exists })), premi: pr.exists || ud.discountUsed === true || ud.activeReward ? [] : REWARDS.map((x) => ({ punti: x.pts, sconto: x.label })) };
+}
+async function usaCoupon(data, ctx) {
+  const codice = String(data.codice || '').trim().toUpperCase(); if (!/^[A-Z0-9]{4,20}$/.test(codice)) no('Controlla il codice del coupon.');
+  const col = COL[data.tipo] || no('Coupon non valido.'), d = await leggi(ctx, col, data.id, true); stato(d, ATTESA[data.tipo]);
+  if (d.metodo || d.coupon) no(d.coupon ? 'C\'è già un coupon su questo pagamento.' : 'Hai già scelto come pagare.', 'failed-precondition');
+  const s = await ctx.db.getDoc('agent_coupons', codice), c = s.exists ? s.data() : null;
+  if (!c || !valido(c) || (c.uid ? c.uid !== ctx.auth.uid : c.pubblico !== true)) no('Questo coupon non esiste o è scaduto.', 'not-found');
+  if (c.su === 'pacco' && data.tipo !== 'pacco') no('Questo coupon vale solo sulla spedizione.', 'failed-precondition');
+  if (d.totale < (c.minimo || 0)) no('Questo coupon vale da ' + c.minimo + ' € in su.', 'failed-precondition');
+  const sconto = r2(Math.min(d.totale - 1, c.percentuale ? d.totale * c.valore / 100 : c.valore)); if (!(sconto > 0)) no('Questo importo è troppo basso per un coupon.', 'failed-precondition');
+  try { await ctx.db.createAtomic([{ collection: 'agent_locks', id: 'coupon_' + codice + '_' + ctx.auth.uid, fields: { su: d.id }, mustNotExist: true }]); }
+  catch (e) { if (e.code === 'already-exists') no('Hai già usato questo coupon.', 'failed-precondition'); throw e; }
+  await cambia(ctx, col, d, { coupon: codice, sconto, totale: r2(d.totale - sconto) });
+  return { sconto };
+}
+// I premi LFPoints del sito diventano un coupon personale. Uno per account, come prima.
+async function convertiPunti(data, ctx) {
+  const p = REWARDS.find((x) => x.pts === Number(data.punti)) || no('Premio non valido.');
+  const u = await ctx.db.getDoc('users', ctx.auth.uid), d = u.exists ? u.data() : {};
+  if (d.discountUsed === true || d.activeReward) no('Hai già usato il tuo premio: è uno per account.', 'failed-precondition');
+  if ((Number(d.lfpoints) || 0) < p.pts) no('Ti mancano dei punti per questo premio.', 'failed-precondition');
+  const codice = nuovoId('LFP');
+  try { await ctx.db.createAtomic([{ collection: 'agent_locks', id: 'premio_' + ctx.auth.uid, fields: { codice }, mustNotExist: true },
+    { collection: 'agent_coupons', id: codice, fields: { uid: ctx.auth.uid, valore: p.val, percentuale: p.type === 'percentuale', su: 'tutto', minimo: 0, scade: 0, creato: Date.now() }, mustNotExist: true }]); }
+  catch (e) { if (e.code === 'already-exists') no('Hai già usato il tuo premio: è uno per account.', 'failed-precondition'); throw e; }
+  await ctx.db.increment('users', ctx.auth.uid, 'lfpoints', -p.pts);
+  return { codice };
+}
+
+// ── Profilo, inoltro, affiliati ─────────────────────────────────
+async function salvaProfilo(data, ctx) {
+  const s = await ctx.db.getDoc('agent_profiles', ctx.auth.uid), d = s.exists ? s.data() : {};
+  if (data.indirizzo) d.indirizzo = indirizzo(data.indirizzo);
+  if (Array.isArray(data.preferiti)) d.preferiti = data.preferiti.slice(0, 60).map((x) => (x && x.negozioId ? { negozioId: testo(x.negozioId, 40), nome: testo(x.nome, 120) } : { link: linkSicuro(x && x.link), nome: testo(x && x.nome, 120) })).filter((x) => x.nome && (x.negozioId || x.link));
+  await ctx.db.setDoc('agent_profiles', ctx.auth.uid, d);
+  return { ok: true };
+}
+async function inoltro(data, ctx) {
+  if (!(await config(ctx.env)).magazzino) no('L\'inoltro pacchi non è ancora attivo.', 'failed-precondition');
+  await limita(ctx.db, 'agente_ino_' + ctx.auth.uid, 20, 86400, 'Hai registrato troppi pacchi oggi.');
+  const codice = testo(data.codice, 40).replace(/[^A-Za-z0-9-]/g, ''), nome = testo(data.nome, 120);
+  if (codice.length < 6) no('Scrivi il codice di spedizione.'); if (!nome) no('Scrivi cosa c\'è nel pacco.');
+  if (sembraCopia(nome)) no(NOCOPIE); if (data.originale !== true) no('Conferma che il contenuto si può spedire.');
+  const id = nuovoId('IN');
+  await ctx.db.createAtomic([{ collection: 'agent_orders', id, mustNotExist: true, fields: { uid: ctx.auth.uid, email: String(ctx.auth.email || ''), inoltro: codice, nome, link: '', quantita: Math.trunc(num(data.quantita, 1, 99, 'La quantità va da 1 a 99.')), taglia: '', colore: '', note: '', stato: 'comprato', totale: 0, creato: Date.now(), aggiornato: Date.now() } }]);
+  await allAgente(ctx, 'Pacco da inoltrare: ' + codice, nome);
+  return { id };
+}
+async function affiliati(_d, ctx) {
+  const l = await ctx.db.runQuery('referrals', { where: [['referrer', '==', ctx.auth.uid]], limit: 200 });
+  return { iscritti: new Set(l.map((x) => x.referred)).size };
+}
+
 // ── Agente (solo admin) ─────────────────────────────────────────
 async function tutti(_d, ctx) {
   const q = { orderBy: [['creato', 'desc']], limit: 300 };
-  const [ordini, pacchi, negozio] = await Promise.all([ctx.db.runQuery('agent_orders', q), ctx.db.runQuery('agent_parcels', q), ctx.db.runQuery('agent_shop', { limit: 200 })]);
-  return { ordini, pacchi, negozio };
+  const [ordini, pacchi, negozio, ricariche, coupon_, c] = await Promise.all([ctx.db.runQuery('agent_orders', q), ctx.db.runQuery('agent_parcels', q), ctx.db.runQuery('agent_shop', { limit: 200 }), ctx.db.runQuery('agent_topups', { where: [['stato', '==', 'attesa']], limit: 100 }), ctx.db.runQuery('agent_coupons', { where: [['pubblico', '==', true]], limit: 100 }), config(ctx.env)]);
+  return { ordini, pacchi, negozio, ricariche, coupon: coupon_, magazzino: c.magazzino || '' };
 }
 async function preventivo(data, ctx) {
   const d = await leggi(ctx, 'agent_orders', data.id);
@@ -236,8 +361,8 @@ async function preventivo(data, ctx) {
   if (d.metodo) no('Il cliente ha già scelto il bonifico con il prezzo di prima.', 'failed-precondition');
   if (data.originale !== true) no('Conferma di aver controllato che non è una copia.');
   const merce = r2(num(data.merce, 0.01, 50000, 'Scrivi il prezzo della merce.')), commissione = r2(num(data.commissione || 0, 0, 50000, 'Controlla la commissione.')), consegna = r2(num(data.consegna || 0, 0, 5000, 'Controlla la consegna.'));
-  const r = await cambia(ctx, 'agent_orders', d, { stato: 'preventivo', merce, commissione, consegna, totale: r2(merce + commissione + consegna), notaAgente: testo(data.nota, 300) });
-  await alCliente(ctx, d, 'Il prezzo del tuo articolo è pronto', d.nome + ': €' + r2(merce + commissione + consegna).toFixed(2) + '. Quando paghi lo compriamo.', 'ordini');
+  const r = await cambia(ctx, 'agent_orders', d, { stato: 'preventivo', merce, commissione, consegna, totale: Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))), notaAgente: testo(data.nota, 300) });
+  await alCliente(ctx, d, 'Il prezzo del tuo articolo è pronto', d.nome + ': €' + Math.max(1, r2(merce + commissione + consegna - (d.sconto || 0))).toFixed(2) + '. Quando paghi lo compriamo.', 'ordini');
   return r;
 }
 async function rifiuta(data, ctx) {
@@ -263,10 +388,17 @@ async function arrivo(data, ctx) {
   const d = await leggi(ctx, 'agent_orders', data.id); stato(d, 'comprato');
   const pesoReale = Math.round(num(data.peso, 1, 60000, 'Scrivi il peso in grammi.')), f = foto(data.foto, 4);
   if (!f.length) no('Carica almeno una foto: il cliente la aspetta.');
-  await ctx.db.setDoc('agent_photos', d.id, { uid: d.uid, foto: f });
+  const v = await ctx.db.getDoc('agent_photos', d.id);
+  await ctx.db.setDoc('agent_photos', d.id, { uid: d.uid, foto: f, richiesta: (v.exists && v.data().richiesta) || [] });
   const r = await cambia(ctx, 'agent_orders', d, { stato: 'magazzino', pesoReale });
   await alCliente(ctx, d, 'È arrivato in magazzino', '«' + d.nome + '» è qui: guarda le foto e decidi se spedirlo.', 'magazzino');
   return r;
+}
+async function provato(data, ctx) {
+  const p = await leggi(ctx, 'agent_parcels', data.id); stato(p, 'prova');
+  const peso = Math.round(num(data.peso, 1, 100000, 'Scrivi il peso in grammi.')), totale = getShippingCost(peso / 1000);
+  await alCliente(ctx, p, 'Il tuo pacco di prova è pronto', 'Pesa ' + (peso / 1000).toLocaleString('it-IT') + ' kg: spedirlo costa €' + totale.toFixed(2) + '.', 'prova');
+  return cambia(ctx, 'agent_parcels', p, { stato: 'dapagare', provato: true, peso, totale });
 }
 async function pesa(data, ctx) {
   const p = await leggi(ctx, 'agent_parcels', data.id); stato(p, 'pagato');
@@ -282,11 +414,38 @@ async function spedisci(data, ctx) {
   return cambia(ctx, 'agent_parcels', p, { stato: 'spedito', codice });
 }
 async function rimborsato(data, ctx) {
-  if (data.tipo === 'pacco') { const p = await leggi(ctx, 'agent_parcels', data.id); if (!(p.daRendere > 0) || p.reso) no('Niente da rimborsare.', 'failed-precondition'); return cambia(ctx, 'agent_parcels', p, { reso: true }); }
+  const inSaldo = data.dove === 'portafoglio';
+  if (data.tipo === 'pacco') {
+    const p = await leggi(ctx, 'agent_parcels', data.id); if (!(p.daRendere > 0) || p.reso) no('Niente da rimborsare.', 'failed-precondition');
+    if (inSaldo) await muovi(ctx, p.uid, p.daRendere, 'Differenza spedizione ' + p.id, ['rimborso_' + p.id]);
+    return cambia(ctx, 'agent_parcels', p, { reso: true });
+  }
   const d = await leggi(ctx, 'agent_orders', data.id); stato(d, 'reso', 'pagato');
+  if (inSaldo && d.totale > 0) await muovi(ctx, d.uid, d.totale, 'Rimborso ' + d.id, ['rimborso_' + d.id]);
   try { await ctx.db.increment('users', d.uid, 'lfpoints', -Math.floor(d.totale)); } catch (e) { console.error('agente punti', e && e.message); }
-  await alCliente(ctx, d, 'Rimborso inviato', '€' + d.totale.toFixed(2) + ' per «' + d.nome + '».', 'ordini');
+  await alCliente(ctx, d, 'Rimborso inviato', '€' + d.totale.toFixed(2) + ' per «' + d.nome + '»' + (inSaldo ? ', sul tuo portafoglio.' : '.'), inSaldo ? 'portafoglio' : 'ordini');
   return cambia(ctx, 'agent_orders', d, { stato: 'rimborsato' });
+}
+
+async function ricaricaArrivata(data, ctx) {
+  const t = await leggi(ctx, 'agent_topups', data.id); stato(t, 'attesa');
+  await muovi(ctx, t.uid, t.importo, 'Ricarica ' + t.id, ['ricarica_' + t.id]);
+  await alCliente(ctx, t, 'Ricarica arrivata', '€' + t.importo.toFixed(2) + ' sono sul tuo portafoglio.', 'portafoglio');
+  return cambia(ctx, 'agent_topups', t, { stato: 'accreditata' });
+}
+async function nuovoCoupon(data, ctx) {
+  const codice = String(data.codice || '').trim().toUpperCase(); if (!/^[A-Z0-9]{4,20}$/.test(codice)) no('Il codice va da 4 a 20 lettere o numeri, senza spazi.');
+  const percentuale = data.percentuale === true, valore = r2(num(data.valore, 0.5, percentuale ? 90 : 500, percentuale ? 'La percentuale va da 1 a 90.' : 'Controlla il valore.'));
+  const giorni = num(data.giorni || 0, 0, 3650, 'Controlla i giorni di validità.');
+  try { await ctx.db.createAtomic([{ collection: 'agent_coupons', id: codice, mustNotExist: true, fields: { pubblico: true, valore, percentuale, su: data.su === 'pacco' ? 'pacco' : 'tutto', minimo: r2(num(data.minimo || 0, 0, 5000, 'Controlla la spesa minima.')), scade: giorni ? Date.now() + giorni * 864e5 : 0, creato: Date.now() } }]); }
+  catch (e) { if (e.code === 'already-exists') no('Questo codice esiste già.', 'failed-precondition'); throw e; }
+  return { codice };
+}
+async function togliCoupon(data, ctx) { const c = await leggi(ctx, 'agent_coupons', data.id); if (c.pubblico !== true) no('Non trovato.', 'not-found'); await ctx.db.deleteDoc('agent_coupons', c.id); return { ok: true }; }
+async function impostazioni(data, ctx) {
+  const magazzino = String(data.magazzino == null ? '' : data.magazzino).replace(/[<>]/g, '').trim().slice(0, 600);
+  await ctx.env.CATALOG.put(KV_CONFIG, JSON.stringify({ magazzino }));
+  return { ok: true };
 }
 
 // ── Negozio ─────────────────────────────────────────────────────
@@ -313,8 +472,8 @@ export async function negozio(env) {
   return Array.isArray(v) ? v : [];
 }
 
-const CLIENTE = { crea, miei, foto: fotoDi, annulla, reso, pacco, annullaPacco, consegnato, bonifico, paga, incassa };
-const AGENTE = { tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, togliArticolo };
+const CLIENTE = { portafoglio, ricarica, annullaRicarica, pagaSaldo, coupon, usaCoupon, convertiPunti, salvaProfilo, inoltro, affiliati, crea, miei, foto: fotoDi, annulla, reso, pacco, annullaPacco, consegnato, bonifico, paga, incassa };
+const AGENTE = { provato, ricaricaArrivata, nuovoCoupon, togliCoupon, impostazioni, tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, togliArticolo };
 export async function agente(data, ctx) {
   const d = data && typeof data === 'object' ? data : {}, a = String(d.azione || '');
   if (Object.hasOwn(CLIENTE, a)) return CLIENTE[a](d, ctx);

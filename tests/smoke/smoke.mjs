@@ -194,18 +194,20 @@ const INDEX = [
   })()`, "document.querySelectorAll('#vs-modal .vs-card').length===2 && /Identico/.test(document.getElementById('vs-modal').textContent) && !window.__xss"],
 ];
 // Anteprima del nuovo sito (agente d'acquisto): tutto il giro, dal link al pacco
-const inv = (f) => `document.querySelector('[data-f=${f}]').requestSubmit()`;
+const inv = (f) => `document.querySelector('#v [data-f=${f}]').requestSubmit()`;
 const clicca = (q) => `document.querySelector('${q}').click()`;
+const vai = (h, q) => `location.hash='#/${h}'` + (q ? `;setTimeout(()=>{${q}},450)` : '');
 const metti = (o) => Object.entries(o).map(([k, v]) => `document.querySelector('#v [name=${k}]').${v === true ? 'checked=true' : 'value=' + JSON.stringify(v)};`).join('');
-const testo = (t) => `document.getElementById('v').innerText.includes(${JSON.stringify(t)})`;
+const testo = (t) => `document.getElementById('v').innerText.replace(/\\u00a0/g,' ').includes(${JSON.stringify(t)})`;
 const AGENTE = [
   ['home', null, "document.querySelectorAll('.srv>div').length===4"],
-  ['stima', "location.hash='#/stima'", "document.querySelector('[data-l]').offsetHeight===0 && document.querySelector('[data-p]').offsetHeight>0"],
+  ['stima', "location.hash='#/stima';", "document.querySelector('[data-l]').offsetHeight===0 && document.querySelector('[data-p]').offsetHeight>0"],
   ['stima calcolata', metti({ g: '2000' }) + inv('stima'), testo('22,00')],
   ['stima volumetrica', metti({ g: '1000', a: '60', b: '40', c: '30' }) + inv('stima'), testo('122,00')],
   ['ricerca per nome', "location.hash='#/';" + 'setTimeout(()=>{' + metti({ q: 'giacca <img src=x onerror=window.__xss=1>' }) + inv('cerca') + '},200)', testo('sui mercati online') + '&&!window.__xss'],
   ['link', metti({ q: 'guarda https://item.taobao.com/item.htm?id=123&x="><b>' }) + inv('cerca'), testo('Link di Taobao riconosciuto')],
   ['copie rifiutate', metti({ nome: 'Scarpe replica 1:1', cny: '100', ok: true }) + inv('art'), testo('Le copie e le imitazioni')],
+  ['foto e prezzo', "(async()=>{const c=document.createElement('canvas');c.width=c.height=60;c.getContext('2d').fillRect(0,0,60,60);const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.querySelector('[data-ff]');i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}));" + metti({ cny: '100' }) + "document.querySelector('#v [name=cny]').dispatchEvent(new Event('input',{bubbles:true}))})()", "document.querySelectorAll('#fo img').length===1&&" + testo('12,80') + "&&document.querySelectorAll('.pas li').length===3"],
   ['carrello', metti({ nome: 'Giacca <b>velluto</b>', cny: '100', q: '2', tg: 'L', col: 'marrone', ok: true }) + inv('art'), testo('25,60') + '&&' + testo('<b>velluto</b>') + '&&' + testo('Ora non paghi nulla')],
   ['serve accesso', clicca('[data-ord]'), "!!document.querySelector('[data-f=accesso]')"],
   ['password sbagliata', metti({ mail: 'mario@x.it', pw: 'errata' }) + inv('accesso'), testo('Email o password sbagliate')],
@@ -213,6 +215,7 @@ const AGENTE = [
   ['richiesta inviata', clicca('[data-ord]'), testo('Stiamo controllando il prezzo') + '&&!document.querySelector("[data-bon]")'],
   ['pannello chiuso al cliente', "location.hash='#/gestione'", testo('solo per l\'agente')],
   ['agente valuta', "__chi('capo')", "!!document.querySelector('[data-f=prezzo]')&&" + testo('mario@x.it')],
+  ['foto del cliente', clicca('[data-vf]'), "!!document.querySelector('.qc img')"],
   ['prezzo senza controllo', metti({ me: '26', cm: '3', cs: '1.5' }) + inv('prezzo'), testo('Prima controlla')],
   ['prezzo mandato', metti({ ok: true }) + inv('prezzo'), testo('Nessuna richiesta da valutare')],
   ['cliente vede il prezzo', "__chi('mario');location.hash='#/account/ordini'", testo('30,50') + "&&!!document.querySelector('[data-bon]')&&!document.querySelector('[data-pp]')"],
@@ -234,17 +237,33 @@ const AGENTE = [
   ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length===1&&" + testo('12,50') + "&&!/segreto/.test(document.body.innerHTML)"],
   ['prodotto', clicca('.pc'), "!!document.querySelector('[data-f=neg]')"],
   ['ordine dal negozio', inv('neg') + ';setTimeout(()=>' + clicca('[data-ord]') + ',250)', "location.hash==='#/account/ordini'&&!!document.querySelector('[data-bon]')&&" + testo('12,50')],
-  ['esci', clicca('[data-esci]'), "!document.querySelector('.am')"],
-  ['inoltro', "location.hash='#/inoltro'", testo('Apre presto')],
+  ['preferito', "location.hash='#/negozio';setTimeout(()=>{" + clicca('.pc') + ";setTimeout(()=>" + clicca('[data-pre]') + ",150)},250)", testo('Nei preferiti')],
+  ['preferiti', vai('account/preferiti'), testo('Cappello di lana')],
+  ['cronologia', vai('account/cronologia'), testo('Cappello di lana') + '&&' + testo('Taobao')],
+  ['ricarica', vai('account/portafoglio', metti({ im: '50' }) + inv('ricarica')), testo('Ricarica in attesa') + '&&' + testo('IE06 SUMU')],
+  ['agente coupon', "__chi('capo');" + vai('gestione', clicca('[data-gt=coupon]') + ';' + metti({ co: 'ciao5', va: '5' }) + inv('ncoupon')), testo('CIAO5')],
+  ['agente accredita', clicca('[data-gt=pagamenti]') + ';' + clicca('[data-az^=ricaricaArrivata]'), "!document.querySelector('[data-az^=ricaricaArrivata]')"],
+  ['agente magazzino', clicca('[data-gt=imp]') + ';' + metti({ ma: 'Via Prova 1' }) + inv('imp'), "document.querySelector('[name=ma]').value==='Via Prova 1'"],
+  ['coupon', "__chi('mario');" + vai('account/coupon'), testo('CIAO5') + '&&' + testo('5,00')],
+  ['paga dal portafoglio', vai('account/ordini', clicca('[data-sal]')), testo('Pagato, lo stiamo comprando')],
+  ['portafoglio', vai('account/portafoglio'), testo('37,50') + '&&' + testo('Ricarica RC')],
+  ['punti', vai('account/punti'), testo('Trasforma i punti')],
+  ['prova pacco', vai('account/prova'), testo('Nessuna prova in corso')],
+  ['magazzino vuoto', vai('account/magazzino'), "document.querySelectorAll('.str li').length===5"],
+  ['inoltro attivo', vai('inoltro'), testo('Via Prova 1') + '&&' + testo('LF-MARIO')],
+  ['pacco inoltrato', metti({ tr: 'SF1234567', nome: 'Felpa grigia', ok: true }) + inv('inoltro'), "location.hash==='#/account/ordini'&&" + testo('Felpa grigia')],
+  ['affiliati miei', vai('affiliati'), testo('Iscritti dal tuo link')],
+  ['esci', "__chi(null)", "!document.querySelector('.am')"],
+  ['inoltro', "location.hash='#/inoltro'", testo('Ti serve un account')],
   ['guida', "location.hash='#/guida'", "document.querySelectorAll('.gd li').length===7"],
   ['aiuto', "location.hash='#/aiuto/vietati'", "document.querySelector('#q-vietati').open"],
   ['affiliati', "location.hash='#/affiliati'", testo('Accedi')],
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
-for (const width of [390, 1280]) {
+for (const width of [390, 1280].filter(w => !process.env.WIDTH || w === +process.env.WIDTH)) { // WIDTH=390 per una sola larghezza
   if (want('index.html')) for (const theme of ['light', 'dark']) await run('index.html', INDEX, { width, theme });
-  if (want('agente.html')) { agenteMod = await import('../../cloudflare-worker/src/handlers/agente.js'); agDb = (await import('../../cloudflare-worker/test/mockdb.mjs')).mockDb(); delete agKv['agente:negozio']; }
+  if (want('agente.html')) { agenteMod = await import('../../cloudflare-worker/src/handlers/agente.js'); agDb = (await import('../../cloudflare-worker/test/mockdb.mjs')).mockDb(); for (const k in agKv) delete agKv[k]; }
   if (want('agente.html')) await run('agente.html', AGENTE, { width, theme: 'light' });
   for (const f of ['subscriptions.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
 }

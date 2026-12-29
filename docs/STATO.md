@@ -14,8 +14,9 @@ Aggiornato: 2026-12-29 · anteprima del nuovo LILLOFIND come agente d'acquisto
 ## Aperto / in corso
 - **Nuovo sito** (richiesta di Alex del 29/12: struttura e funzioni come usfans.com, in italiano): online su lillofind.shop/agente.html, in prova. La home è ancora il sito di prima: si scambia quando Alex lo dice.
 - Ordini veri dal 29/12: `agente.html` ↔ Worker `POST /agente` (`cloudflare-worker/src/handlers/agente.js`, collezioni `agent_*` chiuse al browser). Giro: richiesta → prezzo scritto dall'agente → pagamento → comprato → magazzino con foto → pacco → spedito. L'agente è Alex (account admin, `#/gestione`).
+- Area personale come USFans (schermate di Alex del 29/12): preferiti, cronologia (sul dispositivo), prova pacco, portafoglio (ricariche con bonifico e rimborsi), coupon creati dal pannello, premi LFPoints → coupon (uno per account), inoltro pacchi (si accende scrivendo l'indirizzo in Pannello agente → Impostazioni).
 - Pagamenti: bonifico con conferma a mano. PayPal è già scritto e provato, si accende con i secret `PAYPAL_CLIENT_ID` e `PAYPAL_CLIENT_SECRET` nel Worker. Carta (Stripe) non collegata qui.
-- Mancano da Alex: indirizzo del magazzino (l'inoltro pacchi è «Apre presto»), percentuali affiliati, tariffe fuori Italia. Ricerca per nome/foto dentro il sito: serve un'API dei mercati, di solito a pagamento.
+- Mancano da Alex: indirizzo del magazzino, tariffe fuori Italia. Ricerca per nome/foto dentro il sito: serve un'API dei mercati, di solito a pagamento.
 - Negozio: vuoto finché Alex non aggiunge articoli dal pannello. Le copie di marchi non vi passano (catalogo di prima: 7.222 articoli da fornitori «reps», anche i «senza marca» hanno cartellini Arc'teryx, Purple, Polo). Il server le rifiuta e il prezzo parte solo dopo la conferma «non è una copia».
 - Niente «dalla Cina» nei testi, tranne la FAQ su dogana e tasse. Colori: nero, oro acceso #ffc400, bianco. Immagini `assets/ag-*` da Higgsfield.
 - «Workers Builds» di Cloudflare è rosso dal 21/12 (problema dell'account): il Worker si pubblica comunque da GitHub Actions. Serve lo screenshot dell'errore da Alex.
