@@ -12,16 +12,13 @@ Aggiornato: 2026-12-29 · anteprima del nuovo LILLOFIND come agente d'acquisto
 - Banner «Scarica l'app FantaTitano» sotto il logo → fantatitano.site/link. Apertura con 4 foto generate in Figma (file «LILLOFIND – immagini sito») + look1, in WebP; card prodotto in Yupoo «small» (PR #398).
 
 ## Aperto / in corso
-- **Nuovo sito** (richiesta di Alex del 29/12: funzioni e struttura come usfans.com, in italiano): anteprima online su lillofind.shop/agente.html (Alex: «intanto pubblica», 29/12). La home resta il sito attuale finché ordini e pagamenti non sono veri o Alex non dice di scambiarle. Tutto simulato nel browser; valori e tariffe in `CFG`. Grafica e testi originali: niente logo, mascotte, immagini, testi o codice di USFans.
-- L'agente è Alex: in `agente.html#/gestione` c'è il pannello (compra, foto e peso, pacchi, resi, articoli del Negozio). Nei testi niente «dalla Cina» (resta solo nella FAQ su dogana e tasse).
-- Per renderlo vero servono da Alex: magazzino, commissione, giorni di deposito, Paesi e tariffe oltre l'Italia. La ricerca per nome/foto dentro il sito richiede un'API dei mercati cinesi (di solito a pagamento).
-- Negozio nel nuovo sito: collegato a carrello, ordini, magazzino e pacchi. Dal catalogo (7.222 articoli, tutti da fornitori «reps») entrano solo quelli con `originale:true`; oggi nessuno, quindi si vedono 8 esempi. Controllati a vista anche i «senza marca»: hanno cartellini Arc'teryx, Purple, Polo, Gore-Tex. Le copie di marchi non vi passano.
-- Colori scelti da Alex il 29/12: nero, oro acceso (#ffc400), bianco. Immagini e video `assets/ag-*` generati con Higgsfield (autorizzato da Alex quel giorno, ~40 crediti).
-- Restyling, chiesto da Alex: «semplifica molte zone», soprattutto su PC. Fatti colori, scheda prodotto, carrello e menu PC.
-- Da fare: meno finestre all'arrivo (benvenuto + cookie), pannello admin più semplice.
-- Alex ha detto basta immagini nuove: non generarne altre senza che lo chieda.
-- Bot Telegram (passo 2 della ricerca per foto): aspetta il secret `TELEGRAM_BOT_TOKEN` nel Worker.
-- `SICUREZZA.md` «Da fare dopo il merge», punti 1-6: da verificare con Alex.
+- **Nuovo sito** (richiesta di Alex del 29/12: struttura e funzioni come usfans.com, in italiano): online su lillofind.shop/agente.html, in prova. La home è ancora il sito di prima: si scambia quando Alex lo dice.
+- Ordini veri dal 29/12: `agente.html` ↔ Worker `POST /agente` (`cloudflare-worker/src/handlers/agente.js`, collezioni `agent_*` chiuse al browser). Giro: richiesta → prezzo scritto dall'agente → pagamento → comprato → magazzino con foto → pacco → spedito. L'agente è Alex (account admin, `#/gestione`).
+- Pagamenti: bonifico con conferma a mano. PayPal è già scritto e provato, si accende con i secret `PAYPAL_CLIENT_ID` e `PAYPAL_CLIENT_SECRET` nel Worker. Carta (Stripe) non collegata qui.
+- Mancano da Alex: indirizzo del magazzino (l'inoltro pacchi è «Apre presto»), percentuali affiliati, tariffe fuori Italia. Ricerca per nome/foto dentro il sito: serve un'API dei mercati, di solito a pagamento.
+- Negozio: vuoto finché Alex non aggiunge articoli dal pannello. Le copie di marchi non vi passano (catalogo di prima: 7.222 articoli da fornitori «reps», anche i «senza marca» hanno cartellini Arc'teryx, Purple, Polo). Il server le rifiuta e il prezzo parte solo dopo la conferma «non è una copia».
+- Niente «dalla Cina» nei testi, tranne la FAQ su dogana e tasse. Colori: nero, oro acceso #ffc400, bianco. Immagini `assets/ag-*` da Higgsfield.
+- «Workers Builds» di Cloudflare è rosso dal 21/12 (problema dell'account): il Worker si pubblica comunque da GitHub Actions. Serve lo screenshot dell'errore da Alex.
 
 ## Prossimo passo consigliato
 - Chiedere ad Alex com'è la home nuova; poi finestre all'arrivo o pannello admin.
