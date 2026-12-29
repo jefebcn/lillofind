@@ -34,6 +34,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 // index.html parla con il codice VERO del Worker (handlers/agente.js), su un
 // Firestore in memoria: qui si prova il giro intero, cliente e agente.
 let agenteMod = null, agDb = null; const agKv = {}, agEnv = { ADMIN_EMAILS: '', CATALOG: { put: async (k, v) => { agKv[k] = v; }, get: async (k) => (agKv[k] ? JSON.parse(agKv[k]) : null) } };
+// un negozio Shopify finto: il Worker vero lo legge con fetch
+const vero = globalThis.fetch;
+globalThis.fetch = async (u, o) => (String(u).startsWith('https://fornitore.test/') ? new Response(JSON.stringify(/cart\.js/.test(u) ? { currency: 'USD' } : { products: ['Felpa liscia', 'Berretto'].map((title, i) => ({ id: i + 1, title, handle: 'a' + i, vendor: 'Fornitore', product_type: '', options: [{ name: 'Size', position: 1, values: ['M'] }], variants: [{ option1: 'M', price: '20.00', grams: 500, available: true }], images: [] })) })) : vero(u, o));
 async function apiAgente(req, res) {
   const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (req.url === '/__w/agenteNegozio') return json(await agenteMod.negozio(agEnv));
@@ -120,7 +123,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 
 async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
   const mobile = width < 600;
-  const ctx = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile });
+  // niente service worker: qui il Worker finto è sullo stesso dominio e finirebbe in cache, online no
+  const ctx = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   await ctx.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE)) {
@@ -200,6 +204,7 @@ const clicca = (q) => `document.querySelector('${q}').click()`;
 const vai = (h, q) => `location.hash='#/${h}'` + (q ? `;setTimeout(()=>{${q}},450)` : '');
 const metti = (o) => Object.entries(o).map(([k, v]) => `document.querySelector('#v [name=${k}]').${v === true ? 'checked=true' : 'value=' + JSON.stringify(v)};`).join('');
 const testo = (t) => `document.getElementById('v').innerText.replace(/\\u00a0/g,' ').includes(${JSON.stringify(t)})`;
+const metti2 = "(()=>{const f=document.querySelector('[data-f=negL]');f.url.value='https://fornitore.test/collections/tutto';f.requestSubmit()})()";
 const AGENTE = [
   ['home', null, "document.querySelectorAll('.srv>div').length===4"],
   ['stima', "location.hash='#/stima';", "document.querySelector('[data-l]').offsetHeight===0 && document.querySelector('[data-p]').offsetHeight>0"],
@@ -244,7 +249,17 @@ const AGENTE = [
   ['agente pesa', "__chi('capo');location.hash='#/gestione';setTimeout(()=>" + clicca('[data-gt=pagamenti]') + ',350);setTimeout(()=>' + clicca('[data-az^=ricevuto]') + ',450)', testo('Nessun pagamento in attesa')],
   ['pacco pesato', clicca('[data-gt=pacchi]') + ';' + metti({ g: '1440' }) + inv('pesa'), "!!document.querySelector('[data-f=parte]')&&" + testo('Rimborsi (1)')],
   ['pacco spedito', metti({ tr: 'JD0123456789' }) + inv('parte'), testo('Nessun pacco da spedire')],
+  // il pulsante «Importa nel sito nuovo» dell'admin apre direttamente questa scheda
+  ['gestione dal link admin', "location.hash='#/gestione/articoli'", "location.hash==='#/gestione'&&!!document.querySelector('[data-f=csv]')"],
   ['articolo nuovo', clicca('[data-gt=articoli]') + ';' + metti({ nome: 'Cappello di lana', eu: '12.5', g: '200', tg: 'Unica', url: 'https://detail.1688.com/segreto', ok: true }) + inv('nuovo'), testo('I tuoi articoli')],
+  // CSV come lo salva Excel in italiano: punto e virgola, virgola nei decimali, virgolette, Windows-1252
+  ['negozio da CSV', "(()=>{const t='codice;nome;marca;fattura;categoria;prezzo;peso_g;taglie;colori;foto;link;originale\\r\\nX1;\"Sciarpa \"\"lunga\"\"; lana\";;;Accessori;1.012,50;250;Unica;Nero,Blu;;;s\u00ec\\r\\nX2;Felpa Nike;;;Felpe;30;700;M;;;;s\u00ec\\r\\nX2;;;;;;;L;;;;\\r\\nX3;Cintura;;;Accessori;15;;;;;;\\r\\n';const d=new DataTransfer();d.items.add(new File([Uint8Array.from(t,c=>c.charCodeAt(0))],'a.csv'));document.querySelector('[data-f=csv] [name=file]').files=d.files;document.querySelector('[data-f=csv]').requestSubmit()})()", "document.querySelectorAll('[data-sel]').length===3&&document.querySelectorAll('[data-sel]:checked').length===2&&document.getElementById('imn').textContent==='Metti 2 nel Negozio'&&" + testo('M, L') + '&&' + testo('300 g (stima)')],
+  ['CSV senza conferma', inv('metti'), testo('Conferma di aver controllato')],
+  ['CSV nel Negozio', "document.querySelector('[data-f=metti] [name=ok]').checked=true;" + inv('metti'), "/1 aggiunto, 0 già presenti, 1 scartato/.test(document.getElementById('csvr').textContent)&&/Felpa Nike.*fattura/.test(document.getElementById('csvr').textContent)&&/Sciarpa \"lunga\"; lana/.test(document.getElementById('v').textContent)&&/1\\.?012,50/.test(document.getElementById('v').textContent)"],
+  ['negozio da link', metti2, "document.querySelectorAll('[data-sel]').length===2&&!document.querySelector('[data-sel]:checked')&&" + testo('1 USD in euro')],
+  ['prezzi con ricarico', "for(const[n,x]of[['ric','50'],['cam','0,9']]){const i=document.querySelector('[data-f=metti] [name='+n+']');i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}" + clicca('[data-tutti="1"]'), testo('27,00') + "&&document.getElementById('imn').textContent==='Metti 2 nel Negozio'"],
+  ['chiudo anteprima', clicca('[data-chiudi]'), "!!document.querySelector('[data-f=negL]')"],
+  ['tolgo articolo da CSV', "window.confirm=()=>true;[...document.querySelectorAll('[data-az^=togliArticolo]')].find(b=>/Sciarpa/.test(b.dataset.ok)).click()", "!document.querySelector('[data-az^=togliArticolo][data-ok*=Sciarpa]')"],
   ['consegna', "__chi('mario');location.hash='#/account/pacchi';setTimeout(()=>" + clicca('[data-az^=consegnato]') + ',450)', testo('Consegnato') + '&&' + testo('JD0123456789') + '&&' + testo('5,00')],
   ['ordine consegnato', vai('account/ordini'), testo('Consegnato')],
   ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length===1&&" + testo('12,50') + "&&!/segreto/.test(document.body.innerHTML)"],

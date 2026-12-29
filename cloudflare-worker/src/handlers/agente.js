@@ -24,6 +24,7 @@ import { CLIENTE_EXTRA, AGENTE_EXTRA, TRE_GIORNI, commissioneInvito } from './ag
 import { paypalEnabled, ppCreateOrder, ppGetOrder, ppCapture, ppSummary } from '../lib/paypal.js';
 import { emailShell, escHtml, NOTIFY_EMAIL } from './checkout.js';
 import { REWARDS } from './loyalty.js';
+import { leggiSito } from '../lib/negozio-esterno.js';
 
 const KV_NEGOZIO = 'agente:negozio';
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -36,6 +37,9 @@ const nuovoId = (p) => p + Array.from(crypto.getRandomValues(new Uint8Array(8)),
 export function sembraCopia(...t) {
   return t.some((x) => /\breplic\w*|\breps?\b|reps\b|\b1\s*:\s*1\b|\baaa+\b|\bua quality\b|\bimitazion\w*|\bcontraffatt\w*|\bfake\b|\btarocc\w*/i.test(String(x || '')));
 }
+// Marche viste nel catalogo di prima: nel caricamento in blocco, se compaiono nel
+// nome o nella marca, serve il riferimento della fattura (vedi campiArticolo).
+const MARCHE = /\b(ralph lauren|polo bear|nike|jordan|adidas|yeezy|new balance|puma|vans|salomon|ami paris|balenciaga|lacoste|cartier|carhartt|supreme|north face|louis vuitton|patagonia|broken planet|golden goose|prada|miu miu|casablanca|gucci|dior|chanel|herm[eè]s|goyard|celine|burberry|versace|givenchy|saint laurent|loro piana|brunello cucinelli|zegna|margiela|moncler|canada goose|stone island|arc'?teryx|acne studios|off-white|palm angels|chrome hearts|purple brand|hellstar|corteiz|sp5der|st[uü]ssy|essentials|travis scott|barbour|tommy hilfiger|calvin klein|hugo boss|armani|diesel|dsquared2|levi'?s|lululemon|alo yoga|oakley|rapha|maap|juventus|inter|milan|barcelona|real madrid|chelsea|nba|airpods|apple)\b/i;
 const NOCOPIE = 'Le copie e le imitazioni di marchi non si possono acquistare né spedire.';
 function linkSicuro(u) {
   if (!u) return '';
@@ -496,20 +500,74 @@ async function togliCoupon(data, ctx) { const c = await leggi(ctx, 'agent_coupon
 // ── Negozio ─────────────────────────────────────────────────────
 // La lista pubblica sta nel KV: i visitatori non consumano letture Firestore.
 async function pubblica(ctx) {
-  const l = (await ctx.db.runQuery('agent_shop', { limit: 200 })).sort((a, b) => (b.creato || 0) - (a.creato || 0)).map(({ link, ...p }) => p);
+  const l = (await ctx.db.runQuery('agent_shop', { limit: 200 })).sort((a, b) => (b.creato || 0) - (a.creato || 0)).map(({ link, fattura, ...p }) => p);
   if (ctx.env.CATALOG) await ctx.env.CATALOG.put(KV_NEGOZIO, JSON.stringify(l));
 }
-async function articolo(data, ctx) {
+function campiArticolo(data) {
   const lista = (v) => [...new Set((Array.isArray(v) ? v : []).map((x) => testo(x, 30)).filter(Boolean))].slice(0, 20);
   const nome = testo(data.nome, 90), link = linkSicuro(data.link), taglie = lista(data.taglie);
   if (!nome) no('Scrivi il nome.');
   if (sembraCopia(nome, link)) no(NOCOPIE);
   if (data.originale !== true) no('Conferma che non è una copia.');
+  return { nome, link, categoria: testo(data.categoria, 30) || 'Altro', prezzo: r2(num(data.prezzo, 0.5, 10000, 'Scrivi il prezzo di vendita.')), peso: Math.round(num(data.peso, 1, 60000, 'Scrivi il peso in grammi.')),
+    taglie: taglie.length ? taglie : ['Unica'], colori: lista(data.colori), foto: '' };
+}
+async function articolo(data, ctx) {
   const id = nuovoId('NG');
-  await ctx.db.setDoc('agent_shop', id, { nome, link, categoria: testo(data.categoria, 30) || 'Altro', prezzo: r2(num(data.prezzo, 0.5, 10000, 'Scrivi il prezzo di vendita.')), peso: Math.round(num(data.peso, 1, 60000, 'Scrivi il peso in grammi.')),
-    taglie: taglie.length ? taglie : ['Unica'], colori: lista(data.colori), foto: foto(data.foto, 1)[0] || '', creato: Date.now() });
+  await ctx.db.setDoc('agent_shop', id, { ...campiArticolo(data), foto: foto(data.foto, 1)[0] || '', creato: Date.now() });
   await pubblica(ctx);
   return { id };
+}
+// Caricamento da CSV, fino a 50 righe per volta. Il codice nasce dalla riga: lo
+// stesso file caricato due volte non crea doppioni. Le righe sbagliate non fermano
+// le altre: tornano indietro con il motivo.
+const MAX_NEGOZIO = 200;
+async function articoli(data, ctx) {
+  const l = Array.isArray(data.articoli) ? data.articoli : [];
+  if (!l.length || l.length > 50) no('Manda da 1 a 50 articoli per volta.');
+  const scartati = [], righe = new Map(), ora = Date.now(); let doppi = 0;
+  for (const [i, r] of l.entries()) {
+    const a = r && typeof r === 'object' ? r : {};
+    try {
+      const c = campiArticolo(a), marca = testo(a.marca, 40), fattura = testo(a.fattura, 80), img = linkSicuro(a.foto);
+      if (img && !img.startsWith('https:')) no('Il link della foto deve iniziare con https://');
+      // Yupoo: gli album dei fornitori di copie del sito di prima
+      if (sembraCopia(marca, img) || /yupoo|yunjifen/i.test(c.link + img)) no(NOCOPIE);
+      if ((marca || MARCHE.test(c.nome)) && !fattura) no('Articolo di marca: scrivi il numero della fattura del fornitore autorizzato.');
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(testo(a.codice, 80) || c.link || (marca + '|' + c.nome).toLowerCase())));
+      const id = 'NG' + Array.from(h.slice(0, 10), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      if (righe.has(id)) { doppi++; continue; }
+      righe.set(id, { ...c, foto: img, marca, fattura, creato: ora - i });
+    } catch (e) {
+      if (!(e instanceof HttpsError)) throw e;
+      scartati.push({ riga: Math.trunc(Number(a.riga)) || i + 1, nome: testo(a.nome, 60), motivo: e.message });
+    }
+  }
+  const ids = [...righe.keys()], gia = ids.length ? await ctx.db.getMany('agent_shop', ids) : [], nuovi = ids.filter((_, i) => !gia[i].exists);
+  if (nuovi.length) {
+    const n = (await ctx.db.runQuery('agent_shop', { limit: MAX_NEGOZIO })).length;
+    if (n + nuovi.length > MAX_NEGOZIO) no('Il Negozio tiene al massimo ' + MAX_NEGOZIO + ' articoli: ora sono ' + n + ' e ne stai aggiungendo ' + nuovi.length + '.');
+    await ctx.db.createAtomic(nuovi.map((id) => ({ collection: 'agent_shop', id, fields: righe.get(id), mustNotExist: true })));
+    await pubblica(ctx);
+  }
+  return { aggiunti: nuovi.length, presenti: ids.length - nuovi.length + doppi, scartati };
+}
+// Elenco articoli del negozio di un fornitore: torna al pannello, non salva niente.
+async function leggiNegozio(data, ctx) {
+  await limita(ctx.db, 'agente_leggi_' + ctx.auth.uid, 60, 3600, 'Hai letto troppi negozi: riprova tra un\'ora.');
+  const x = new URL(linkSicuro(/^https?:/.test(String(data.link)) ? data.link : 'https://' + testo(data.link, 300)) || no('Incolla il link del negozio.')), h = x.hostname;
+  if (x.protocol !== 'https:' || x.port || !/\.[a-z]{2,}$/i.test(h) || /\.(local|internal|localhost)$/i.test(h)) no('Il link del negozio non è valido.');
+  if (sembraCopia(h.replace(/[.-]/g, ' ')) || /yupoo|yunjifen/i.test(h)) no(NOCOPIE);
+  if (/(taobao|tmall|1688|weidian|aliexpress|temu|shein)\./i.test(h)) no('Questo mercato non lascia leggere gli articoli in automatico. Chiedi al venditore il listino in Excel o CSV e caricalo qui sotto.');
+  const r = await leggiSito(x, Math.trunc(num(data.pagina || 1, 1, 100, 'Pagina non valida.')));
+  if (!r) no('Questo negozio non si legge in automatico: funziona con i negozi Shopify e WooCommerce. Chiedi al fornitore il listino in Excel o CSV e caricalo qui sotto.', 'failed-precondition');
+  const articoli = [];
+  for (const a of r.articoli) {
+    const nome = testo(a.nome, 90), venditore = testo(a.venditore, 40);
+    if (!nome || !(a.prezzo > 0) || sembraCopia(nome, venditore)) continue;
+    articoli.push({ codice: h + '#' + a.id, nome, marca: MARCHE.test(venditore) ? venditore : '', diMarca: MARCHE.test(venditore + ' ' + nome), venditore, tipo: testo(a.tipo, 80), prezzo: r2(a.prezzo), peso: Math.round(a.peso) || 0, taglie: a.taglie, colori: a.colori, foto: /^https:/.test(a.foto || '') ? a.foto : '', link: a.link || '' });
+  }
+  return { valuta: testo(r.valuta, 3), altro: r.altro, articoli };
 }
 async function togliArticolo(data, ctx) { await leggi(ctx, 'agent_shop', data.id); await ctx.db.deleteDoc('agent_shop', data.id); await pubblica(ctx); return { ok: true }; }
 export const configPubblica = async (env) => { const { linee, servizi, deposito, prova, affiliati, unboxing, ricariche } = await config(env); return { linee, servizi, deposito, prova, affiliati, unboxing, ricariche }; };
@@ -521,7 +579,7 @@ export async function negozio(env) {
 // attrezzi per agente-extra.js
 export const base = { r2, no, testo, num, nuovoId, linkSicuro, leggi, stato, cambia, alCliente, allAgente, muovi };
 const CLIENTE = { portafoglio, ricarica, annullaRicarica, pagaSaldo, coupon, usaCoupon, convertiPunti, salvaProfilo, inoltro, crea, miei, foto: fotoDi, annulla, reso, pacco, annullaPacco, consegnato, bonifico, paga, incassa, ...CLIENTE_EXTRA };
-const AGENTE = { provato, ricaricaArrivata, nuovoCoupon, togliCoupon, tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, togliArticolo, ...AGENTE_EXTRA };
+const AGENTE = { provato, ricaricaArrivata, nuovoCoupon, togliCoupon, tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, articoli, leggiNegozio, togliArticolo, ...AGENTE_EXTRA };
 export async function agente(data, ctx) {
   const d = data && typeof data === 'object' ? data : {}, a = String(d.azione || '');
   if (Object.hasOwn(CLIENTE, a)) return CLIENTE[a](d, ctx);

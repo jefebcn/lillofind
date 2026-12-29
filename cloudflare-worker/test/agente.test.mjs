@@ -100,6 +100,32 @@ const prezzo = { azione: 'preventivo', merce: 26, commissione: 3, consegna: 1.5,
   eq([db.D.agent_orders[r.ids[0]].stato, db.D.agent_orders[r.ids[0]].totale], ['preventivo', 70], 'prezzo del Negozio, subito da pagare');
   eq((await mario({ azione: 'miei' })).ordini[0].link, '', 'il cliente non vede il fornitore del Negozio');
   await capo({ azione: 'togliArticolo', id }); eq(await negozio(env), [], 'articolo tolto');
+  // caricamento da CSV
+  const riga = (n, x = {}) => ({ riga: n, codice: 'A' + n, nome: 'Felpa ' + n, prezzo: 30, peso: 700, taglie: ['M'], colori: [], foto: 'https://foto.it/' + n + '.jpg', link: 'https://fornitore.it/' + n, originale: true, ...x });
+  await nega(() => mario({ azione: 'articoli', articoli: [riga(1)] }), 'permission-denied', 'il cliente non carica file');
+  const c = await capo({ azione: 'articoli', articoli: [riga(2), riga(3), riga(3), riga(4, { originale: false }), riga(5, { prezzo: null }), riga(6, { nome: 'Felpa Nike' }), riga(7, { marca: 'Rossi' }), riga(8, { marca: 'Nike', nome: 'Felpa Nike', fattura: 'FT 12/2026' }), riga(9, { foto: 'https://photo.yupoo.com/x/1/small.jpg' }), riga(10, { foto: 'http://foto.it/a.jpg' }), riga(11, { foto: 'javascript:alert(1)' })] });
+  eq([c.aggiunti, c.presenti, c.scartati.map((x) => x.riga)], [3, 1, [4, 5, 6, 7, 9, 10, 11]], 'CSV: entrano solo le righe giuste');
+  const pub = await negozio(env); eq([pub.map((x) => x.nome), pub.some((x) => 'fattura' in x || 'link' in x)], [['Felpa 2', 'Felpa 3', 'Felpa Nike'], false], 'CSV: ordine del file, fattura e fornitore privati');
+  eq((await capo({ azione: 'articoli', articoli: [riga(2), riga(3)] })).aggiunti, 0, 'stesso file due volte: niente doppioni');
+  // lettura del negozio di un fornitore (Shopify, WooCommerce, non leggibile)
+  const f0 = globalThis.fetch, siti = {
+    'https://shop.it/collections/felpe/products.json?limit=250&page=1': { products: [
+      { id: 7, title: 'Felpa liscia', handle: 'liscia', vendor: 'Shop', product_type: 'Hoodie', options: [{ name: 'Color', position: 1, values: ['Nero'] }, { name: 'Taglia', position: 2, values: ['M', 'L'] }], variants: [{ option1: 'Nero', option2: 'M', price: '20.00', grams: 600, available: true }, { option1: 'Nero', option2: 'L', price: '25.50', grams: 650, available: true }, { option1: 'Nero', option2: 'XL', price: '99', grams: 1, available: false }], images: [{ src: 'https://cdn.it/a.jpg' }] },
+      { id: 8, title: 'Tee', handle: 'tee', vendor: 'Nike', options: [], variants: [{ price: '10', available: true }], images: [] },
+      { id: 9, title: 'Scarpa replica', handle: 'r', vendor: '', options: [], variants: [{ price: '10', available: true }], images: [] },
+      { id: 10, title: 'Finita', handle: 'f', vendor: '', options: [], variants: [{ price: '10', available: false }], images: [] }] },
+    'https://shop.it/cart.js': { currency: 'EUR' },
+    'https://woo.it/wp-json/wc/store/v1/products?per_page=100&page=1': [{ id: 3, name: 'Jeans &#8211; blu', permalink: 'https://woo.it/p/jeans', prices: { price: '3990', currency_minor_unit: 2, currency_code: 'EUR' }, categories: [{ name: 'Pantaloni' }], attributes: [{ name: 'Taglia', terms: [{ name: '46' }] }], images: [{ src: 'https://woo.it/j.jpg' }], is_in_stock: true }] };
+  globalThis.fetch = async (u) => ({ ok: !!siti[u], text: async () => JSON.stringify(siti[u] || null) });
+  const leggi = (link) => capo({ azione: 'leggiNegozio', link });
+  const sh = await leggi('shop.it/collections/felpe?x=1'), a7 = sh.articoli[0];
+  eq([sh.valuta, sh.altro, sh.articoli.map((x) => x.nome), a7.prezzo, a7.peso, a7.taglie, a7.colori, a7.foto, a7.link, a7.diMarca, sh.articoli[1].diMarca], ['EUR', false, ['Felpa liscia', 'Tee'], 25.5, 650, ['M', 'L'], ['Nero'], 'https://cdn.it/a.jpg', 'https://shop.it/products/liscia', false, true], 'Shopify: prezzo più alto, solo disponibili, niente repliche, marca segnalata');
+  const wo = (await leggi('https://woo.it/')).articoli[0]; eq([wo.nome, wo.prezzo, wo.taglie, wo.tipo], ['Jeans – blu', 39.9, ['46'], 'Pantaloni'], 'WooCommerce');
+  await nega(() => leggi('https://altro.it'), 'failed-precondition', 'negozio non leggibile');
+  for (const u of ['https://husky.x.yupoo.com', 'https://best-reps.com', 'https://item.taobao.com/1', 'https://127.0.0.1/', 'https://localhost/', 'http://shop.it', 'https://shop.it:8443/', 'https://a.internal', '']) await nega(() => leggi(u), 'invalid-argument', 'link rifiutato: ' + u);
+  await nega(() => mario({ azione: 'leggiNegozio', link: 'https://shop.it' }), 'permission-denied', 'il cliente non legge negozi');
+  globalThis.fetch = f0;
+  for (let i = 0; i < 197; i++) db.D.agent_shop['Z' + i] = { nome: 'z' }; await nega(() => capo({ azione: 'articoli', articoli: [riga(20)] }), 'invalid-argument', 'massimo 200 articoli');
 }
 // 4) PayPal: importo, doppio incasso, interruzioni
 {
