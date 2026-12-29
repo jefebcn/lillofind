@@ -26,6 +26,10 @@ jobs:
       - name: Dipendenze smoke test
         working-directory: tests/smoke
         run: npm ci && npx playwright install --with-deps chromium
+      # lo smoke test di index.html usa il codice vero del Worker
+      - name: Dipendenze del Worker
+        working-directory: cloudflare-worker
+        run: npm ci
       - name: Smoke test del sito
         working-directory: tests/smoke
         run: npm test

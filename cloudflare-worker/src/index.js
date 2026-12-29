@@ -20,6 +20,7 @@ import * as tracking from './handlers/tracking.js';
 import * as reminders from './handlers/reminders.js';
 import * as daily from './handlers/daily.js';
 import * as visual from './handlers/visual.js';
+import * as agente from './handlers/agente.js';
 import { isAllowedSource, rewriteManifest } from './lib/stream-lib.js';
 
 const app = new Hono();
@@ -636,6 +637,10 @@ app.post('/sendOrderEmail',      callable(checkout.sendOrderEmail,      { auth: 
 // LFPoints: riscatto premi e accredito inviti (prima scritti dal browser)
 app.post('/claimReward',         callable(loyalty.claimReward,          { auth: 'required' }));
 app.post('/claimReferrals',      callable(loyalty.claimReferrals,       { auth: 'required' }));
+// Agente d'acquisto (index.html): cliente e agente, i permessi li decide l'azione
+app.post('/agente', callable(agente.agente, { auth: 'required', noAnonymous: true }));
+app.get('/agenteConfig', async (c) => c.json(await agente.configPubblica(c.env), 200, { 'Cache-Control': 'public, max-age=60' }));
+app.get('/agenteNegozio', async (c) => c.json(await agente.negozio(c.env), 200, { 'Cache-Control': 'public, max-age=60' }));
 // Catalogo shop su Cloudflare KV (pubblicato dall'admin)
 app.post('/publishCatalog',      callable(catalog.publishCatalog,       { auth: 'adminEmail' }));
 app.post('/markCatalogDirty',    callable(catalog.markCatalogDirty,     { auth: 'adminEmail' }));

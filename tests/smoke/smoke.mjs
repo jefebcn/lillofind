@@ -20,18 +20,31 @@ const ROOT = path.resolve(HERE, '../..');
 const OUT = path.join(HERE, 'out');
 const CONTRAST = fs.readFileSync(path.join(HERE, 'contrast.js'), 'utf8');
 
-// Aggiornamento forzato: LF_BUILD in index.html deve coincidere con version.json,
+// Aggiornamento forzato: LF_BUILD in prima.html deve coincidere con version.json,
 // altrimenti ogni visitatore ricaricherebbe la pagina una volta per sessione.
 {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).build;
-  const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/window\.LF_BUILD='([^']+)'/);
-  if (!m || m[1] !== v) { console.error(`✗ version.json (${v}) e LF_BUILD in index.html (${m && m[1]}) non coincidono`); process.exit(1); }
+  const m = fs.readFileSync(path.join(ROOT, 'prima.html'), 'utf8').match(/window\.LF_BUILD='([^']+)'/);
+  if (!m || m[1] !== v) { console.error(`✗ version.json (${v}) e LF_BUILD in prima.html (${m && m[1]}) non coincidono`); process.exit(1); }
 }
 
 // ── server statico ────────────────────────────────────────────────
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+// index.html parla con il codice VERO del Worker (handlers/agente.js), su un
+// Firestore in memoria: qui si prova il giro intero, cliente e agente.
+let agenteMod = null, agDb = null; const agKv = {}, agEnv = { ADMIN_EMAILS: '', CATALOG: { put: async (k, v) => { agKv[k] = v; }, get: async (k) => (agKv[k] ? JSON.parse(agKv[k]) : null) } };
+async function apiAgente(req, res) {
+  const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (req.url === '/__w/agenteNegozio') return json(await agenteMod.negozio(agEnv));
+  if (req.url === '/__w/agenteConfig') return json(await agenteMod.configPubblica(agEnv));
+  let b = ''; for await (const c of req) b += c;
+  const { uid, data } = JSON.parse(b), token = { email: uid + '@x.it', email_verified: true, admin: uid === 'capo' };
+  try { json({ result: await agenteMod.agente(data, { env: agEnv, db: agDb, ip: '1', auth: { uid, email: token.email, token } }) }); }
+  catch (e) { json({ error: e.message, code: e.code || String(e.stack) }); }
+}
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith('/__w/')) return apiAgente(req, res);
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const f = path.join(ROOT, u === '/' ? 'index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -57,11 +70,10 @@ const PRODUCTS = [
   // Nome e marchio come li scrive un fornitore malizioso (o maldestro):
   // virgolette, backslash e HTML non devono rompere la pagina né eseguire niente.
   ['Br"and <b>X</b>', 'Giacca "Pro" l\'ultima \\ <img src=x onerror="window.__xss=1">', 'Giacche', 59, ['M', '<i>L</i>'], 4],
-  ['Juventus', 'Maglia Home 2025-26', 'tshirt', 35, ['S', 'M', 'L'], 5],
 ].map(([brand, name, category, price, sizes, days], i) => ({
   id: 'p' + i, brand, name, category, price, sizes, imageUrl: img(COLORS[i % COLORS.length]),
   createdAt: { seconds: now - days * 86400 }, ...(i === 5 ? { soldOut: true } : {}), ...(i === 4 ? { stock: 2 } : {}),
-  ...(i === 3 ? { style: 'Old Money' } : {}), ...(i === 9 ? { style: 'Calcio' } : {}),
+  ...(i === 3 ? { style: 'Old Money' } : {}),
   ...(i === 8 ? { description: '<script>window.__xss=2</script>Ottima <b>giacca</b><img src=x onerror="window.__xss=3">', model: 'M"1<i>' } : {}),
 }));
 const REVIEWS = [{ productId: 'p0', rating: 5, text: 'Giacca arrivata perfetta, taglia giusta.', userName: 'Marco', createdAt: { seconds: now - 5000 } }];
@@ -86,6 +98,14 @@ window.__fb={db:{},auth:{currentUser:user},functions:{},
 window.LF_WORKER_BASE='https://worker.invalid';
 window.lfCallable=()=>async()=>({data:{}});
 `;
+const AGENTE_STUB = `
+let cb=()=>{}; const chi=u=>{window.__fb.auth.currentUser=u?{uid:u,email:u+'@x.it',displayName:u,isAnonymous:false}:null;cb(window.__fb.auth.currentUser);return{user:window.__fb.auth.currentUser}};
+window.__chi=chi;
+window.__fb={db:{},auth:{currentUser:null},doc:(d,n,i)=>({n,i}),getDoc:async()=>({exists:()=>true}),setDoc:async()=>{},updateDoc:async()=>{},addDoc:async()=>{},collection:()=>({}),updateProfile:async()=>{},sendPasswordResetEmail:async()=>{},serverTimestamp:()=>0,
+  onAuthStateChanged:(a,f)=>{cb=f;setTimeout(()=>f(null),20)},signInWithEmailAndPassword:async(a,m,p)=>{if(p!=='segreta')throw Object.assign(new Error('x'),{code:'auth/invalid-credential'});return chi(m.split('@')[0])},signOut:async()=>chi(null)};
+window.LF_WORKER_BASE=location.origin+'/__w';
+window.lfCallable=()=>async(data)=>{const j=await(await fetch('/__w/agente',{method:'POST',body:JSON.stringify({uid:window.__fb.auth.currentUser.uid,data})})).json();if(j.error)throw Object.assign(new Error(j.error),{code:j.code});return{data:j.result}};
+`;
 const CHART_STUB = 'window.Chart=function(){return{destroy(){},update(){},resize(){},data:{datasets:[]}}};window.Chart.register=function(){};';
 const STRIPE_STUB = 'window.Stripe=function(){const el={mount(){},on(){},unmount(){},destroy(){}};return{elements:()=>({create:()=>el,getElement:()=>el}),confirmCardPayment:async()=>({})};};';
 
@@ -104,7 +124,7 @@ async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
   await ctx.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE)) {
-      if (/\/firebase\.js(\?|$)/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: FIREBASE_STUB });
+      if (/\/firebase\.js(\?|$)/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: pageFile === 'index.html' ? AGENTE_STUB : FIREBASE_STUB });
       return route.continue();
     }
     if (/js\.stripe\.com/.test(u)) return route.fulfill({ contentType: 'text/javascript', body: STRIPE_STUB });
@@ -121,6 +141,7 @@ async function run(pageFile, steps, { width, theme, cart = CART, extra = {} }) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  page.on('dialog', d => d.accept(d.type() === 'prompt' ? 'Motivo di prova' : undefined));
   await page.goto(BASE + '/' + pageFile, { waitUntil: 'load' });
   await page.waitForTimeout(1500);
   for (const [name, js, expect] of steps) {
@@ -149,9 +170,6 @@ const INDEX = [
   // ricerca della home: suggerimenti mentre scrivi, Invio porta ai risultati dello shop
   ['ricerca home', "(async()=>{const i=document.getElementById('home-search-in');i.value='barbour';homeSuggest(i.value);await new Promise(r=>setTimeout(r,300));})()", "document.querySelector('#home-search-drop.open [data-open-pid]')!==null"],
   ['shop', "document.getElementById('home-search').requestSubmit()", "document.querySelector('#pg-shop.on')!==null && document.getElementById('shop-search').value==='barbour' && document.querySelectorAll('#pg-shop .pcard').length>0"],
-  // catalogo completo: anche i kit sport, che lo shop normale tiene da parte; "Azzera" non fa uscire
-  ['shop senza sport', "document.getElementById('shop-search').value='';showPg('shop');resetFilters()", "document.querySelectorAll('#s-grid .pcard').length>0 && !document.querySelector('#s-grid [data-open-pid=p9]')"],
-  ['catalogo', "openCatalog();resetFilters()", "document.getElementById('shop-title').textContent==='Catalogo' && document.querySelector('#s-grid [data-open-pid=p9]')!==null && /go=catalogo/.test(location.search)"],
   // la scheda deve poter scorrere (su PC un overflow:hidden nascondeva "Aggiungi al carrello")
   ['prodotto', "openProduct('p0')", "document.getElementById('prod-modal').classList.contains('open') && /auto|scroll/.test(getComputedStyle(document.querySelector('#prod-modal .modal-box')).overflowY)"],
   // i click veri (data-* + un solo listener, niente onclick con dentro i dati)
@@ -176,19 +194,116 @@ const INDEX = [
     const inp=document.getElementById('vs-file'); inp.files=dt.files; inp.dispatchEvent(new Event('change'));
   })()`, "document.querySelectorAll('#vs-modal .vs-card').length===2 && /Identico/.test(document.getElementById('vs-modal').textContent) && !window.__xss"],
 ];
+// Anteprima del nuovo sito (agente d'acquisto): tutto il giro, dal link al pacco
+const inv = (f) => `document.querySelector('#v [data-f=${f}]').requestSubmit()`;
+const clicca = (q) => `document.querySelector('${q}').click()`;
+const vai = (h, q) => `location.hash='#/${h}'` + (q ? `;setTimeout(()=>{${q}},450)` : '');
+const metti = (o) => Object.entries(o).map(([k, v]) => `document.querySelector('#v [name=${k}]').${v === true ? 'checked=true' : 'value=' + JSON.stringify(v)};`).join('');
+const testo = (t) => `document.getElementById('v').innerText.replace(/\\u00a0/g,' ').includes(${JSON.stringify(t)})`;
+const AGENTE = [
+  ['home', null, "document.querySelectorAll('.srv>div').length===4"],
+  ['stima', "location.hash='#/stima';", "document.querySelector('[data-l]').offsetHeight===0 && document.querySelector('[data-p]').offsetHeight>0"],
+  ['stima calcolata', metti({ g: '2000' }) + inv('stima'), testo('22,00')],
+  ['stima volumetrica', metti({ g: '1000', a: '60', b: '40', c: '30' }) + inv('stima'), testo('122,00')],
+  ['ricerca per nome', "location.hash='#/';" + 'setTimeout(()=>{' + metti({ q: 'giacca <img src=x onerror=window.__xss=1>' }) + inv('cerca') + '},200)', testo('sui mercati online') + '&&!window.__xss'],
+  ['link', metti({ q: 'guarda https://item.taobao.com/item.htm?id=123&x="><b>' }) + inv('cerca'), testo('Link di Taobao riconosciuto')],
+  ['copie rifiutate', metti({ nome: 'Scarpe replica 1:1', cny: '100', ok: true }) + inv('art'), testo('Le copie e le imitazioni')],
+  ['foto e prezzo', "(async()=>{const c=document.createElement('canvas');c.width=c.height=60;c.getContext('2d').fillRect(0,0,60,60);const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));const i=document.querySelector('[data-ff]');i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}));" + metti({ cny: '100' }) + "document.querySelector('#v [name=cny]').dispatchEvent(new Event('input',{bubbles:true}))})()", "document.querySelectorAll('#fo img').length===1&&" + testo('12,80') + "&&document.querySelectorAll('.pas li').length===3"],
+  ['carrello', metti({ nome: 'Giacca <b>velluto</b>', cny: '100', q: '2', tg: 'L', col: 'marrone', ok: true }) + inv('art'), testo('25,60') + '&&' + testo('<b>velluto</b>') + '&&' + testo('Ora non paghi nulla')],
+  ['serve accesso', clicca('[data-ord]'), "!!document.querySelector('[data-f=accesso]')"],
+  ['password sbagliata', metti({ mail: 'mario@x.it', pw: 'errata' }) + inv('accesso'), testo('Email o password sbagliate')],
+  ['accesso', metti({ mail: 'mario@x.it', pw: 'segreta' }) + inv('accesso'), testo('Invia la richiesta')],
+  ['richiesta inviata', clicca('[data-ord]'), testo('Stiamo controllando il prezzo') + '&&!document.querySelector("[data-bon]")'],
+  ['pannello chiuso al cliente', "location.hash='#/gestione'", testo('solo per l\'agente')],
+  ['agente valuta', "__chi('capo')", "!!document.querySelector('[data-f=prezzo]')&&" + testo('mario@x.it')],
+  ['foto del cliente', clicca('[data-vf]'), "!!document.querySelector('.qc img')"],
+  ['prezzo senza controllo', metti({ me: '26', cm: '3', cs: '1.5' }) + inv('prezzo'), testo('Prima controlla')],
+  ['prezzo mandato', metti({ ok: true }) + inv('prezzo'), testo('Nessuna richiesta da valutare')],
+  ['cliente vede il prezzo', "__chi('mario');location.hash='#/account/ordini'", testo('30,50') + "&&!!document.querySelector('[data-bon]')&&!document.querySelector('[data-pp]')"],
+  ['bonifico', clicca('[data-bon]'), testo('IE06 SUMU') + '&&' + testo('Aspettiamo il bonifico')],
+  ['agente incassa', "__chi('capo');location.hash='#/gestione';setTimeout(()=>" + clicca('[data-gt=pagamenti]') + ',450)', testo('causale')],
+  ['soldi ricevuti', clicca('[data-az^=ricevuto]'), testo('Nessun pagamento in attesa')],
+  ['agente chiede la differenza', clicca('[data-gt=ordini]') + ";window.prompt=(m)=>/euro/.test(m)?'2,5':'Il venditore ha alzato il prezzo.';" + clicca('[data-con]'), testo('Nessun ordine da comprare')],
+  ['cliente vede la differenza', "__chi('mario');" + vai('account/ordini', clicca('[data-os=differenza]')), testo('Servono altri 2,50') + "&&!!document.querySelector('[data-az^=rifiutaConguaglio]')"],
+  ['paga la differenza', clicca('[data-bon]'), testo('Bonifico di 2,50')],
+  ['differenza ricevuta', "__chi('capo');" + vai('gestione', clicca('[data-gt=pagamenti]') + ';' + clicca('[data-az^=ricevuto]')), testo('Nessun pagamento in attesa')],
+  ['agente fa una domanda', clicca('[data-gt=ordini]') + ";window.prompt=()=>'Va bene in blu?';" + clicca('[data-dom]'), testo('Aspetti la risposta')],
+  ['cliente risponde', "__chi('mario');" + vai('account/ordini', clicca('[data-os=""]') + ';' + metti({ t: 'Va bene' }).replace("#v [name=t]", "#v [data-f=risposta] [name=t]") + inv('risposta')), "!document.querySelector('[data-f=risposta]')"],
+  ['agente compra', "__chi('capo');" + vai('gestione', clicca('[data-gt=ordini]') + ';' + clicca('[data-az^=comprato]')), "!!document.querySelector('[data-f=arrivo]')&&" + testo('Risposta: Va bene')],
+  ['venditore ha spedito', clicca('[data-az^=venditoreSpedito]'), testo('In viaggio verso il magazzino')],
+  ['agente senza foto', metti({ g: '1600' }) + inv('arrivo'), testo('Carica almeno una foto')],
+  ['agente riceve', "(async()=>{const c=document.createElement('canvas');c.width=c.height=60;const x=c.getContext('2d');x.fillStyle='#fc0';x.fillRect(0,0,60,60);const b=await new Promise(r=>c.toBlob(r));const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));document.querySelector('[data-f=arrivo] [name=ph]').files=d.files;" + inv('arrivo') + '})()', testo('Nessun ordine da comprare')],
+  ['magazzino', "__chi('mario');location.hash='#/account/magazzino'", testo('22,00') + "&&!!document.querySelector('.qc img')"],
+  ['indirizzo', inv('pacco'), "!!document.querySelector('[data-f=addr]')"],
+  ['pacco', metti({ nome: 'Mario Rossi', via: 'Via Roma 1', cap: '47900', citta: 'Rimini', provincia: 'RN', telefono: '3331234567' }) + inv('addr') + ';setTimeout(()=>' + inv('pacco') + ',300)', "location.hash==='#/account/pacchi'&&" + testo('Da pagare')],
+  ['pacco bonifico', clicca('[data-bon]'), testo('IE06 SUMU')],
+  ['agente pesa', "__chi('capo');location.hash='#/gestione';setTimeout(()=>" + clicca('[data-gt=pagamenti]') + ',350);setTimeout(()=>' + clicca('[data-az^=ricevuto]') + ',450)', testo('Nessun pagamento in attesa')],
+  ['pacco pesato', clicca('[data-gt=pacchi]') + ';' + metti({ g: '1440' }) + inv('pesa'), "!!document.querySelector('[data-f=parte]')&&" + testo('Rimborsi (1)')],
+  ['pacco spedito', metti({ tr: 'JD0123456789' }) + inv('parte'), testo('Nessun pacco da spedire')],
+  ['articolo nuovo', clicca('[data-gt=articoli]') + ';' + metti({ nome: 'Cappello di lana', eu: '12.5', g: '200', tg: 'Unica', url: 'https://detail.1688.com/segreto', ok: true }) + inv('nuovo'), testo('I tuoi articoli')],
+  ['consegna', "__chi('mario');location.hash='#/account/pacchi';setTimeout(()=>" + clicca('[data-az^=consegnato]') + ',450)', testo('Consegnato') + '&&' + testo('JD0123456789') + '&&' + testo('5,00')],
+  ['ordine consegnato', vai('account/ordini'), testo('Consegnato')],
+  ['negozio', "location.hash='#/negozio'", "document.querySelectorAll('.pc').length===1&&" + testo('12,50') + "&&!/segreto/.test(document.body.innerHTML)"],
+  ['prodotto', clicca('.pc'), "!!document.querySelector('[data-f=neg]')"],
+  ['ordine dal negozio', inv('neg') + ';setTimeout(()=>' + clicca('[data-ord]') + ',250)', "location.hash==='#/account/ordini'&&!!document.querySelector('[data-bon]')&&" + testo('12,50')],
+  ['preferito', "location.hash='#/negozio';setTimeout(()=>{" + clicca('.pc') + ";setTimeout(()=>" + clicca('[data-pre]') + ",150)},250)", testo('Nei preferiti')],
+  ['preferiti', vai('account/preferiti'), testo('Cappello di lana')],
+  ['cronologia', vai('account/cronologia'), testo('Cappello di lana') + '&&' + testo('Taobao')],
+  ['ricarica', vai('account/portafoglio', metti({ im: '50' }) + inv('ricarica')), testo('Ricarica in attesa') + '&&' + testo('IE06 SUMU')],
+  ['agente coupon', "__chi('capo');" + vai('gestione', clicca('[data-gt=coupon]') + ';' + metti({ co: 'ciao5', va: '5' }) + inv('ncoupon')), testo('CIAO5')],
+  ['agente accredita', clicca('[data-gt=pagamenti]') + ';' + clicca('[data-az^=ricaricaArrivata]'), "!document.querySelector('[data-az^=ricaricaArrivata]')"],
+  ['agente impostazioni', clicca('[data-gt=imp]') + ';' + metti({ ma: 'Via Prova 1', deposito: '90', unboxing: '3', affiliati: '5' }) + "const n=document.querySelectorAll('[data-lin]')[1];n.querySelector('[name=paesi]').value='FR, DE';Object.entries({base:18,kg:1,passo:1,eur:8,tempi:'12 giorni'}).forEach(([k,v])=>n.querySelector('[name='+k+']').value=v);const r=document.querySelector('[data-ser]');r.querySelector('[name=nome]').value='Rinforzo';r.querySelector('[name=prezzo]').value='2.5';" + inv('imp'), "document.querySelector('[name=ma]').value==='Via Prova 1'&&document.querySelectorAll('[data-lin]').length===3&&document.querySelectorAll('[data-ser]').length===3"],
+  ['stima per la Francia', vai('stima', metti({ p: 'FR', g: '1500' }) + inv('stima')), testo('26,00') + '&&' + testo('DHL tracciata')],
+  ['coupon', "__chi('mario');" + vai('account/coupon'), testo('CIAO5') + '&&' + testo('5,00')],
+  ['paga dal portafoglio', vai('account/ordini', clicca('[data-sal]')), testo('Pagato, lo stiamo comprando')],
+  ['portafoglio', vai('account/portafoglio'), testo('37,50') + '&&' + testo('Ricarica RC')],
+  ['punti', vai('account/punti'), testo('Trasforma i punti')],
+  ['punto del giorno', vai('account', clicca('[data-gio]')), testo('Punto di oggi preso') + '&&' + testo('Livello')],
+  ['transazioni', vai('account/transazioni'), testo('Differenza') + '&&' + testo('bonifico')],
+  ['prelievo', vai('account/portafoglio', "document.querySelector('#v details').open=true;" + metti({ im: '10', nt: 'Mario Rossi', ib: 'IT60X0542811101000000123456' }).replaceAll('#v [name=', '#v [data-f=preleva] [name=') + inv('preleva')), testo('27,50')],
+  ['assistenza', vai('account/assistenza', metti({ t: 'Quando arriva?' }) + inv('scrivi')), testo('Quando arriva?')],
+  ['unboxing', vai('account/unboxing', metti({ t: 'https://example.com/video' }) + inv('unboxing')), testo('Lo stiamo guardando')],
+  ['profilo', vai('account/profilo', metti({ nome: 'Mario' }) + inv('profilo')), "!!document.querySelector('[data-cpw]')"],
+  ['agente risponde', "__chi('capo');" + vai('gestione', clicca('[data-gt=chat]') + ';' + metti({ t: 'Domani.' }) + inv('rispondi')), "/Domani\\./.test(document.getElementById('v').textContent)&&!/Da leggere/.test(document.getElementById('v').textContent)"],
+  ['agente prelievo', clicca('[data-gt=resi]') + ';' + clicca('[data-az^=prelievo]'), "!document.querySelector('[data-az^=prelievo]')"],
+  ['agente unboxing', clicca('[data-gt=unb]') + ';' + clicca('[data-az^=valutaUnboxing]'), testo('Nessun unboxing da controllare')],
+  ['cliente legge la risposta', "__chi('mario');" + vai('account/assistenza'), testo('Domani.')],
+  ['prova pacco', vai('account/prova'), testo('Nessuna prova in corso')],
+  ['magazzino vuoto', vai('account/magazzino'), "document.querySelectorAll('.str li').length===5"],
+  ['inoltro attivo', vai('inoltro'), testo('Via Prova 1') + '&&' + testo('LF-MARIO')],
+  ['pacco inoltrato', metti({ tr: 'SF1234567', nome: 'Felpa grigia', va: '30', ok: true }) + inv('inoltro'), "location.hash==='#/account/ordini'&&" + testo('Felpa grigia')],
+  ['affiliati miei', vai('affiliati'), testo('Iscritti dal tuo link')],
+  ['esci', "__chi(null)", "!document.querySelector('.am')"],
+  ['inoltro', "location.hash='#/inoltro'", testo('Ti serve un account')],
+  ['guida', "location.hash='#/guida'", "document.querySelectorAll('.gd li').length===7"],
+  ['aiuto', "location.hash='#/aiuto/vietati'", "document.querySelector('#q-vietati').open"],
+  ['affiliati', "location.hash='#/affiliati'", testo('Accedi')],
+];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // es. ONLY=stream.html
 const want = f => !ONLY || ONLY.includes(f);
-for (const width of [390, 1280]) {
-  if (want('index.html')) for (const theme of ['light', 'dark']) await run('index.html', INDEX, { width, theme });
+for (const width of [390, 1280].filter(w => !process.env.WIDTH || w === +process.env.WIDTH)) { // WIDTH=390 per una sola larghezza
+  if (want('prima.html')) for (const theme of ['light', 'dark']) await run('prima.html', INDEX, { width, theme });
+  if (want('index.html')) { agenteMod = await import('../../cloudflare-worker/src/handlers/agente.js'); agDb = (await import('../../cloudflare-worker/test/mockdb.mjs')).mockDb(); for (const k in agKv) delete agKv[k]; }
+  if (want('index.html')) await run('index.html', AGENTE, { width, theme: 'light' });
   for (const f of ['subscriptions.html', 'stream.html']) if (want(f)) await run(f, [['pagina', null, null]], { width, theme: 'light' });
 }
 
 // localStorage rotto (JSON a meta', tipi sbagliati): prima un solo parse
 // fallito fermava tutto lo script e la home restava vuota.
-if (want('index.html')) await run('index.html', [
+if (want('prima.html')) await run('prima.html', [
   ['localStorage rotto', null, "document.querySelectorAll('#home-prods .pcard').length>0"],
   ['carrello con localStorage rotto', "showPg('cart')", "document.querySelector('#pg-cart.on')!==null"],
 ], { width: 390, theme: 'light', cart: '[{"id":', extra: { lf_wishlist: '{rotto', lf_rv: '"stringa"' } });
+
+// I link di prima della nuova home devono arrivare ancora al posto giusto.
+if (want('index.html') && (!process.env.WIDTH || process.env.WIDTH === '390')) {
+  const p = await browser.newPage(); await p.route('**/*', (r) => (r.request().url().startsWith(BASE) ? r.continue() : r.abort()));
+  for (const [da, a] of [['/?p=abc', '/prima.html?p=abc'], ['/?payment_intent=pi_1&redirect_status=succeeded', '/prima.html'], ['/?paypal=return&token=X', '/prima.html'], ['/#/profilo', '/prima.html'], ['/?go=cart', '/prima.html'], ['/?go=shop', '/#/negozio'], ['/agente.html#/guida', '/#/guida'], ['/agente.html?ref=abcdefghij12', '/?ref='], ['/?utm_source=pwa', '/?utm_source=pwa'], ['/prima.html?info=privacy', '/prima.html']]) {
+    await p.goto('about:blank'); await p.goto(BASE + da, { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(500);
+    const u = p.url().slice(BASE.length); if (u.startsWith(a)) console.log('✓ link ' + da); else { failures.push(da); console.log(`✗ link ${da} → ${u}, atteso ${a}`); }
+  }
+  if (!(await p.evaluate(() => document.getElementById('info-modal').classList.contains('open')))) { failures.push('info'); console.log('✗ la Privacy non si apre dal link'); }
+}
 
 await browser.close(); server.close();
 if (failures.length) { console.log(`\n${failures.length} viste con problemi (screenshot in tests/smoke/out/)`); process.exit(1); }

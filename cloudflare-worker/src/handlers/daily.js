@@ -144,7 +144,7 @@ function subEmailHtml(service, rem, end) {
       <p style="font-size:14px;color:#6b6b63;line-height:1.6;margin:0;">L'abbonamento termina il <b style="color:#23231f;">${escHtml(fmtDate(end))}</b>. Rinnovalo ora per non restare senza.</p>
     </td></tr>
     <tr><td style="padding:24px 32px 28px;text-align:center;">
-      <a href="${SITE}?q=${encodeURIComponent(service)}" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Rinnova ${escHtml(service)} →</a>
+      <a href="${SITE}prima.html?q=${encodeURIComponent(service)}" style="display:inline-block;background:#6f7552;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 34px;border-radius:999px;">Rinnova ${escHtml(service)} →</a>
       <p style="margin:14px 0 0;font-size:12px;color:#8a8a80;">Per qualsiasi dubbio rispondi a questa email.</p>
     </td></tr>`;
   return emailShell(inner, `Il tuo ${service} scade ${when}`, 'Il tuo abbonamento');

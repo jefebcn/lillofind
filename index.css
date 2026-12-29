@@ -169,11 +169,6 @@ p,label,span:not(.bnav-lbl):not(.chip):not(.slbl){font-family:var(--font-body);}
   #top-nav .nav-logo{font-size:23px !important;letter-spacing:2px !important;}
 }
 
-/* Il logo resta al centro: con la voce «Catalogo» via le iconcine dalla nav;
-   sotto i 1240px non c'è posto e il catalogo si apre da Shop ▾ → «Tutti i prodotti» */
-@media(min-width:1241px) and (max-width:1450px){#top-nav nav .nbtn svg{display:none;}}
-@media(max-width:1240px){#top-nav .nbtn-cat{display:none;}}
-
 /* ── FOOTER LINKS ────────────────────────────── */
 .flink{
   display:block;font-size:13px;color:var(--mid);letter-spacing:.2px;

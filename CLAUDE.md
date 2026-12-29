@@ -4,7 +4,7 @@ Shop online di streetwear e sneakers (lillofind.shop) di Alex Conti. Scrivi e ri
 
 ## Com'è fatto
 
-- Sito statico su Firebase Hosting (`index.html`, `admin.html`, `importer.html`, `firebase.js`), Firestore e Firebase Auth sul piano gratuito Spark.
+- Sito statico: `index.html` (agente d'acquisto, la home), `prima.html` (shop di prima, solo per ordini e link vecchi), `admin.html`, `importer.html`, `firebase.js`. lillofind.shop è servito da GitHub Pages (radice del repo: i redirect di `firebase.json` lì non valgono); copia su Firebase Hosting. Firestore e Firebase Auth sul piano gratuito Spark.
 - Backend su Cloudflare Worker gratuito: `cloudflare-worker/` (endpoint e deploy nel suo README). `functions/` sono le vecchie Cloud Functions.
 - Script di manutenzione del catalogo in `scripts/`; automazioni in `.github/workflows/` (pubblicazione catalogo, deploy, contenuti social).
 

@@ -56,7 +56,8 @@ export async function claimReward(data, { db, auth }) {
 async function haOrdinePagato(db, uid) {
   try {
     const rows = await db.runQuery('orders', { where: [['uid', '==', uid], ['paymentStatus', '==', 'paid']], limit: 1 });
-    return rows.length > 0;
+    if (rows.length) return true;
+    return (await db.runQuery('agent_pays', { where: [['uid', '==', uid]], limit: 1 })).length > 0; // index.html
   } catch (e) { console.error('referral: verifica ordini', e && e.message); return false; }
 }
 
