@@ -513,7 +513,8 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
       <!-- Azioni rapide: le cose che fai più spesso, a un tocco -->
       <div class="qa-row">
         <button class="qa-btn primary" onclick="quickNewProduct()">➕ Nuovo prodotto</button>
-        <button class="qa-btn" onclick="showAdminPg('importa')">⚡ Importa da Yupoo</button>
+        <button class="qa-btn primary" onclick="window.open('/#/gestione/articoli','_blank')">⬆️ Importa nel sito nuovo</button>
+        <button class="qa-btn" onclick="showAdminPg('importa')">⚡ Importa nel sito di prima</button>
         <button class="qa-btn" onclick="goPendingOrders()">📋 Ordini in attesa</button>
         <button class="qa-btn" onclick="showAdminPg('fornitore')">🛒 Da ordinare</button>
         <button class="qa-btn" onclick="showAdminPg('spedizioni')">🚚 Spedizioni</button>
@@ -1050,6 +1051,7 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
         <h1 class="apg-title bb">⚡ Importa Veloce</h1>
         <a href="importer.html" target="_blank" rel="noopener" class="btn-k" style="padding:9px 18px;font-size:13px;text-decoration:none;">↗ Apri a schermo intero</a>
       </div>
+      <p style="font-size:14px;margin-bottom:12px;">I prodotti importati qui si vedono solo nel sito di prima. Per il sito nuovo: <a href="/#/gestione/articoli" target="_blank" rel="noopener" style="color:var(--led);font-weight:700;">Importa nel Negozio →</a></p>
       <p style="font-size:14px;color:var(--mid);margin-bottom:16px;">Aggiunta rapida prodotti + importatore Yupoo con riconoscimento AI (brand, nome e categoria). Sei già autenticato: nessun nuovo accesso richiesto.</p>
       <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;background:#fff;">
         <iframe id="importa-frame" title="Importa prodotti" style="width:100%;height:80vh;border:0;display:block;"></iframe>
