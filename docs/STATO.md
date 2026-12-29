@@ -40,6 +40,7 @@ Aggiornato: 2026-12-29 · il nuovo LILLOFIND (agente d'acquisto) è la home
 - Prezzi Earhive: costo + massimo 15 $.
 
 ## Attenzione
+- Proporzioni della home: quattro impaginazioni da guardare dopo ogni modifica, telefono 390, tablet 820, PC 1280, schermo grande 1920 (regole «proporzioni» in fondo allo stile di `index.html`). La colonnina a destra sta nel margine e non deve coprire le pagine.
 - Il pannello admin è scuro: lì il brand è oro (override in admin.html), non il nero di style.css.
 - Lo smoke test controlla il contrasto AA: l'oro come testo su chiaro va scuro (`--led-text` #735608).
 - `SHOTS=1 npm test` in tests/smoke salva lo screenshot di ogni vista in `tests/smoke/out/`: è il modo per vedere le pagine in locale.
