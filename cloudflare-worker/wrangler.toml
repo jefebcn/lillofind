@@ -21,7 +21,7 @@ FIREBASE_PROJECT_ID = "lillofind-c455c"
 # Origini ammesse per CORS (frontend). Separare con virgola.
 ALLOWED_ORIGINS = "https://lillofind.shop,https://www.lillofind.shop,https://lillofind-c455c.web.app,https://lillofind-c455c.firebaseapp.com"
 # Email autorizzate a inviare tracking ai clienti (separare con virgola).
-ADMIN_EMAILS = "yishionvt@gmail.com,admin@lillofind.com"
+ADMIN_EMAILS = "yishionvt@gmail.com,admin@lillofind.shop"
 # Mittente email — dominio lillofind.shop verificato su Resend.
 RESEND_FROM = "LilloFind <noreply@lillofind.shop>"
 # Base pubblica del Worker: serve a /streamPlay per costruire l'URL del

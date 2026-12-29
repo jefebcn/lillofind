@@ -234,7 +234,7 @@ html,body{background:var(--k);color:var(--w);font-family:'IBM Plex Mono',monospa
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div>
         <p style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">EMAIL ADMIN</p>
-        <input class="lf-in" id="lg-email" type="email" placeholder="admin@lillofind.it" autocomplete="email"/>
+        <input class="lf-in" id="lg-email" type="email" placeholder="La tua email" autocomplete="email"/>
       </div>
       <div>
         <p style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">PASSWORD</p>
@@ -823,7 +823,7 @@ waitFB(()=>{
       return;
     }
     // Verifica isAdmin in Firestore (o fallback email hardcoded)
-    const ADMIN_EMAILS_IMP = ['admin@lillofind.com','yishionvt@gmail.com'];
+    const ADMIN_EMAILS_IMP = ['admin@lillofind.shop','yishionvt@gmail.com'];
     try{
       const snap=await imp.getDoc(imp.doc(imp.db,'users',u.uid));
       const data=snap.exists()?snap.data():{};

@@ -45,10 +45,7 @@ repository non ha (e non deve avere).
 4. **Admin** (punto 2). Ora è admin chi ha il claim `admin:true`, oppure un'email
    della lista **verificata**. `yishionvt@gmail.com` con l'accesso Google è già
    verificata: per te non cambia niente.
-   - **`admin@lillofind.com`**: io non posso vedere Firebase Auth. Controlla in
-     Firebase Console → Authentication se esiste. Se non esiste, dimmelo e la tolgo
-     dalla lista. Con la verifica obbligatoria, comunque, nessuno può più
-     diventare admin registrandola.
+   - L'account admin con password è `admin@lillofind.shop` (prima era sul dominio .com).
    - Facoltativo, più pulito: `scripts/set-admin-claim.mjs tua@email` imposta il
      claim. Dopo si può svuotare la lista email.
 
