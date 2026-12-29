@@ -2,5 +2,5 @@
 
 `COSA | comando o script | trappole | la prossima volta`
 
-- Caricare articoli nel Negozio | admin → «Importa nel sito nuovo» (o Pannello agente → Negozio) → «Carica più articoli da un file» (azione `articoli` in `cloudflare-worker/src/handlers/agente.js`) | massimo 200 in tutto; «originale» = sì riga per riga; con una marca serve il numero di fattura; link Yupoo rifiutati; un codice già caricato non viene aggiornato | per cambiare un articolo: toglilo e ricarica il file
+- Importare articoli nel Negozio | admin → «Importa nel sito nuovo» (o Pannello agente → Negozio): link del negozio del fornitore (`leggiNegozio`, `cloudflare-worker/src/lib/negozio-esterno.js`) o listino CSV → anteprima → spunta → «Metti nel Negozio» (`articoli`) | si leggono solo Shopify e WooCommerce; Taobao, 1688, Weidian e Yupoo no; massimo 200 articoli in tutto; marche solo con fattura; un codice già caricato non viene aggiornato | titoli di colonna nuovi nei listini: aggiungili a `CSVH` in index.html
 - Provare il sito in fretta | in `tests/smoke`: `WIDTH=390 ONLY=index.html node smoke.mjs` e, insieme, `WIDTH=1280 …` e `ONLY=prima.html …` | serve Playwright in `tests/smoke/node_modules` | lancia le tre parti in parallelo: tutto in fila supera i due minuti

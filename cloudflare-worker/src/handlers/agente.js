@@ -24,6 +24,7 @@ import { CLIENTE_EXTRA, AGENTE_EXTRA, TRE_GIORNI, commissioneInvito } from './ag
 import { paypalEnabled, ppCreateOrder, ppGetOrder, ppCapture, ppSummary } from '../lib/paypal.js';
 import { emailShell, escHtml, NOTIFY_EMAIL } from './checkout.js';
 import { REWARDS } from './loyalty.js';
+import { leggiSito } from '../lib/negozio-esterno.js';
 
 const KV_NEGOZIO = 'agente:negozio';
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -534,6 +535,23 @@ async function articoli(data, ctx) {
   }
   return { aggiunti: nuovi.length, presenti: ids.length - nuovi.length + doppi, scartati };
 }
+// Elenco articoli del negozio di un fornitore: torna al pannello, non salva niente.
+async function leggiNegozio(data, ctx) {
+  await limita(ctx.db, 'agente_leggi_' + ctx.auth.uid, 60, 3600, 'Hai letto troppi negozi: riprova tra un\'ora.');
+  const x = new URL(linkSicuro(/^https?:/.test(String(data.link)) ? data.link : 'https://' + testo(data.link, 300)) || no('Incolla il link del negozio.')), h = x.hostname;
+  if (x.protocol !== 'https:' || x.port || !/\.[a-z]{2,}$/i.test(h) || /\.(local|internal|localhost)$/i.test(h)) no('Il link del negozio non è valido.');
+  if (sembraCopia(h.replace(/[.-]/g, ' ')) || /yupoo|yunjifen/i.test(h)) no(NOCOPIE);
+  if (/(taobao|tmall|1688|weidian|aliexpress|temu|shein)\./i.test(h)) no('Questo mercato non lascia leggere gli articoli in automatico. Chiedi al venditore il listino in Excel o CSV e caricalo qui sotto.');
+  const r = await leggiSito(x, Math.trunc(num(data.pagina || 1, 1, 100, 'Pagina non valida.')));
+  if (!r) no('Questo negozio non si legge in automatico: funziona con i negozi Shopify e WooCommerce. Chiedi al fornitore il listino in Excel o CSV e caricalo qui sotto.', 'failed-precondition');
+  const articoli = [];
+  for (const a of r.articoli) {
+    const nome = testo(a.nome, 90), venditore = testo(a.venditore, 40);
+    if (!nome || !(a.prezzo > 0) || sembraCopia(nome, venditore)) continue;
+    articoli.push({ codice: h + '#' + a.id, nome, marca: MARCHE.test(venditore) ? venditore : '', diMarca: MARCHE.test(venditore + ' ' + nome), venditore, tipo: testo(a.tipo, 80), prezzo: r2(a.prezzo), peso: Math.round(a.peso) || 0, taglie: a.taglie, colori: a.colori, foto: /^https:/.test(a.foto || '') ? a.foto : '', link: a.link || '' });
+  }
+  return { valuta: testo(r.valuta, 3), altro: r.altro, articoli };
+}
 async function togliArticolo(data, ctx) { await leggi(ctx, 'agent_shop', data.id); await ctx.db.deleteDoc('agent_shop', data.id); await pubblica(ctx); return { ok: true }; }
 export const configPubblica = async (env) => { const { linee, servizi, deposito, prova, affiliati, unboxing, ricariche } = await config(env); return { linee, servizi, deposito, prova, affiliati, unboxing, ricariche }; };
 export async function negozio(env) {
@@ -544,7 +562,7 @@ export async function negozio(env) {
 // attrezzi per agente-extra.js
 export const base = { r2, no, testo, num, nuovoId, linkSicuro, leggi, stato, cambia, alCliente, allAgente, muovi };
 const CLIENTE = { portafoglio, ricarica, annullaRicarica, pagaSaldo, coupon, usaCoupon, convertiPunti, salvaProfilo, inoltro, crea, miei, foto: fotoDi, annulla, reso, pacco, annullaPacco, consegnato, bonifico, paga, incassa, ...CLIENTE_EXTRA };
-const AGENTE = { provato, ricaricaArrivata, nuovoCoupon, togliCoupon, tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, articoli, togliArticolo, ...AGENTE_EXTRA };
+const AGENTE = { provato, ricaricaArrivata, nuovoCoupon, togliCoupon, tutti, preventivo, rifiuta, ricevuto, comprato, arrivo, pesa, spedisci, rimborsato, articolo, articoli, leggiNegozio, togliArticolo, ...AGENTE_EXTRA };
 export async function agente(data, ctx) {
   const d = data && typeof data === 'object' ? data : {}, a = String(d.azione || '');
   if (Object.hasOwn(CLIENTE, a)) return CLIENTE[a](d, ctx);
