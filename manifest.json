@@ -1,31 +1,83 @@
 {
   "id": "/",
-  "name": "LilloFind — Streetwear & Sneakers",
-  "short_name": "LilloFind",
-  "description": "Streetwear autentico, sneakers e capi sportivi dei migliori brand. Fresh drop ogni settimana, foto QC prima della spedizione e programma LFPoints.",
+  "name": "LILLOFIND",
+  "short_name": "LILLOFIND",
+  "description": "Tu scegli, noi compriamo, controlliamo e te lo spediamo a casa.",
   "start_url": "/?utm_source=pwa",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "lang": "it",
   "dir": "ltr",
-  "background_color": "#161812",
-  "theme_color": "#23231f",
-  "categories": ["shopping", "lifestyle"],
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": [
+    "shopping",
+    "lifestyle"
   ],
-  "screenshots": [
-    { "src": "assets/screenshot-1.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Fresh drop e streetwear" },
-    { "src": "assets/screenshot-2.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Sport e LFPoints" }
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Shop", "short_name": "Shop", "url": "/?utm_source=pwa&go=shop", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Sport", "short_name": "Sport", "url": "/?utm_source=pwa&go=sport", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "LFPoints", "short_name": "LFPoints", "url": "/?utm_source=pwa&go=lfpoints", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "I miei ordini",
+      "short_name": "I miei ordini",
+      "url": "/?utm_source=pwa#/account/ordini",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Magazzino",
+      "short_name": "Magazzino",
+      "url": "/?utm_source=pwa#/account/magazzino",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ordine fai-da-te",
+      "short_name": "Ordine fai-da-te",
+      "url": "/?utm_source=pwa#/ordine",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -518,7 +518,8 @@ select.lf-in{appearance:none;-webkit-appearance:none;}
         <button class="qa-btn" onclick="showAdminPg('fornitore')">🛒 Da ordinare</button>
         <button class="qa-btn" onclick="showAdminPg('spedizioni')">🚚 Spedizioni</button>
         <button class="qa-btn" onclick="quickBrokenPhotos()">🧹 Foto rotte</button>
-        <button class="qa-btn" onclick="window.open('index.html','_blank')">🛍 Apri shop</button>
+        <button class="qa-btn primary" onclick="window.open('/#/gestione','_blank')">📦 Ordini del nuovo sito</button>
+        <button class="qa-btn" onclick="window.open('prima.html','_blank')">🛍 Apri il sito di prima</button>
         <button class="qa-btn" onclick="openCmdk()">🔍 Cerca<span class="kbd">Ctrl K</span></button>
       </div>
 
@@ -5330,7 +5331,8 @@ waitFB(()=>{
     {ic:'⏳',label:'Ordini in attesa',kw:'pending da gestire nuovi',run:goPendingOrders},
     {ic:'➕',label:'Nuovo prodotto',kw:'aggiungi crea prodotto',run:quickNewProduct},
     {ic:'🧹',label:'Scansiona foto rotte',kw:'yupoo broken nascondi immagini',run:()=>quickBrokenPhotos(true)},
-    {ic:'🛍',label:'Apri lo shop',kw:'sito negozio lillofind',run:()=>window.open('index.html','_blank')},
+    {ic:'📦',label:'Ordini del nuovo sito',kw:'agente gestione pannello',run:()=>window.open('/#/gestione','_blank')},
+    {ic:'🛍',label:'Apri il sito di prima',kw:'sito negozio shop lillofind',run:()=>window.open('prima.html','_blank')},
     {ic:'🚪',label:'Esci dall\'admin',kw:'logout disconnetti',run:()=>{ if(window.doAdminLogout) doAdminLogout(); }},
   ];
   let _cmdkItems=[], _cmdkSel=0;

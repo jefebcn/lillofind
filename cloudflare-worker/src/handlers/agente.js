@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════
-// Agente d'acquisto (agente.html): POST /agente { azione, … }
+// Agente d'acquisto (index.html): POST /agente { azione, … }
 //
 // Giro: richiesta → preventivo (l'agente controlla l'articolo e scrive il
 // prezzo finito) → pagato → comprato → magazzino (peso e foto) → pacco →
@@ -62,9 +62,9 @@ async function manda(ctx, a, oggetto, html) {
     .catch((e) => console.error('agente email', e && e.message));
   if (ctx.waitUntil) ctx.waitUntil(job); else await job;
 }
-const LINK = 'https://lillofind.shop/agente.html#/account/';
+const LINK = 'https://lillofind.shop/#/account/';
 const alCliente = (ctx, d, oggetto, frase, dove) => manda(ctx, d.email, oggetto, `<h2>${escHtml(oggetto)}</h2><p>${escHtml(frase)}</p><p><a href="${LINK}${dove}">Apri il tuo account</a></p>`);
-const allAgente = (ctx, oggetto, frase) => manda(ctx, NOTIFY_EMAIL, oggetto, `<h2>${escHtml(oggetto)}</h2><p>${escHtml(frase)}</p><p><a href="https://lillofind.shop/agente.html#/gestione">Apri il pannello agente</a></p>`);
+const allAgente = (ctx, oggetto, frase) => manda(ctx, NOTIFY_EMAIL, oggetto, `<h2>${escHtml(oggetto)}</h2><p>${escHtml(frase)}</p><p><a href="https://lillofind.shop/#/gestione">Apri il pannello agente</a></p>`);
 
 async function leggi(ctx, col, id, mio) {
   if (typeof id !== 'string' || !/^[A-Z0-9]{4,40}$/.test(id)) no('Codice non valido.');
@@ -215,7 +215,7 @@ async function bonifico(data, ctx) {
 async function paga(data, ctx) {
   if (!paypalEnabled(ctx.env)) no('PayPal non è ancora attivo: usa il bonifico.', 'failed-precondition');
   const { l, totale } = await daPagare(data.tipo, data.ids, ctx, ctx.auth.uid);
-  const back = 'https://lillofind.shop/agente.html';
+  const back = 'https://lillofind.shop/';
   let c;
   try { c = await ppCreateOrder(ctx.env, { total: totale, uid: ctx.auth.uid, ref: l[0].id, returnUrl: back + '?paypal=ok', cancelUrl: back + '?paypal=no' }); }
   catch (e) { console.error('agente paypal', e && e.message); no('PayPal non risponde: riprova tra poco o usa il bonifico.', 'unavailable'); }
